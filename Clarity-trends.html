@@ -1,0 +1,2293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7faff">
+  <title>Clarity · 周期律交互预览</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='9' fill='%23095034'/%3E%3Crect x='4' y='4' width='56' height='56' rx='6' fill='none' stroke='white'/%3E%3Ctext x='32' y='45' fill='white' font-family='Arial' font-size='36' text-anchor='middle' font-weight='700'%3ECl%3C/text%3E%3C/svg%3E">
+  <style>
+:root{
+  color-scheme:light;--ink:#132c4d;--text:#344f73;--dim:#627997;--blue:#2064dc;--line:#dee7f2;
+  --max:1640px;--pad:clamp(22px,3.35vw,72px);--head:clamp(68px,9svh,85px);
+  --gap:clamp(5px,.455vw,8px);--extra:clamp(9px,1.55svh,21px);
+  --toolh:clamp(43px,5.9svh,65px);--legend:clamp(98px,12svh,134px);
+  --cell:66px;
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);font-synthesis:none;background:#f7faff;-webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,h4,p,figure{margin:0}
+html,body{min-height:100%;min-height:100svh}
+body{background:radial-gradient(ellipse 67% 53% at 40% 28%,#fff,#ffffff00),linear-gradient(160deg,#f6faff,#fbfdff 72%,#f3f8ff)}
+body:has(dialog[open]),.in-film{overflow:hidden}
+button,input,select{font:inherit;color:inherit;line-height:inherit}
+button{background:none;padding:0;border:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+a{color:var(--blue)}
+summary{cursor:pointer}
+:focus-visible{outline:2px solid #2b70f8;outline-offset:3px}
+.ico{width:18px;height:18px;flex:none;vertical-align:middle}
+.wrap{width:min(var(--max),100% - 2 * var(--pad));margin:auto}
+.appbar{background:#fff;border-bottom:1px solid var(--line);height:var(--head);position:relative;z-index:6}
+.bar-row,.bar-actions,.tools,.tool-actions,.legend-key,.tool,.guide,.guide>div,#notes,.preview,.preview-title,.place,.sheet-bar,.sheet-footer,.card-top,.hit,.card-lesson h4,.related>div,.sheet-footer button{display:flex;align-items:center}
+.bar-row{height:100%;gap:clamp(18px,1.6vw,25px)}
+.identity{width:clamp(119px,10.25vw,145px);flex:none;border-radius:5px}
+.identity:hover{filter:brightness(1.15)}
+.page-title{flex:none;font-size:clamp(16px,1.28vw,20px);letter-spacing:.045em;line-height:1.4;font-weight:610;color:var(--ink);padding-left:clamp(18px,1.6vw,25px);border-left:1px solid #d4dfec}
+.bar-actions{gap:8px;margin-left:auto}
+.search-box{width:clamp(213px,18.8vw,310px);margin-right:7px;position:relative}
+.search-box input{height:39px;width:100%;border-radius:10px;background:#f6f9fe;border:1px solid #dee7f1;padding:0 33px 0 37px;color:var(--ink);outline:none;font-size:13px}
+.search-box input:focus{border-color:#5896fc;box-shadow:0 0 0 3px #d7e8ff88;background:white}
+.search-box input::placeholder{color:#7a8ba3}
+.search-box label{position:absolute;left:12px;top:50%;transform:translateY(-52%);color:#7589a5}
+.search-box kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:1px solid var(--line);background:white;border-radius:4px;width:19px;text-align:center;color:#68819e;font:12px/19px Arial;pointer-events:none}
+.search-box input:not(:placeholder-shown)+kbd{display:none}
+#results,#settings{position:absolute;top:calc(100% + 9px);background:white;min-width:258px;width:100%;padding:7px;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 42px #1c3a6220;z-index:20}
+#results{left:0}
+#results p{padding:10px;color:var(--dim)}
+.hit{width:100%;padding:8px;gap:8px;border-radius:8px;text-align:left}
+.hit[aria-selected=true],.hit:hover{background:#f0f6ff}
+.hit b{border-radius:7px;background:var(--metal,var(--wash));color:var(--tone);width:35px;line-height:33px;text-align:center}
+.hit small,.hit span{font-size:12px;color:var(--dim)}
+.hit small{margin-left:auto}
+.icon-button{width:37px;height:37px;border-radius:10px;display:inline-grid;place-items:center;flex:none;color:#526985;transition:background .15s}
+.icon-button .ico{height:21px;width:21px}
+.icon-button:hover{background:#eaf3ff;color:var(--blue)}
+#zoom{display:none}
+#table-view{position:relative}
+.tools{height:var(--toolh);justify-content:space-between;gap:10px}
+.legend-key{font-size:clamp(12px,.93vw,14px);gap:6px;white-space:nowrap;color:#405573;line-height:30px;position:relative}
+.topic-link i,.legend-key i,.series-title i{width:11px;height:11px;border-radius:3px;background:var(--dot);flex:none}
+.legend-key:hover,.legend-key[aria-pressed=true],.legend-key[aria-expanded=true]{color:var(--tone);font-weight:600}
+.legend-key[aria-pressed=true] i,.legend-key[aria-expanded=true] i{outline:1.5px solid var(--tone);outline-offset:2px}
+[data-series] .ico{width:13px;height:13px;transition:transform .15s}
+.legend-key .ico{margin-left:-4px}
+[data-series][aria-expanded=true] .ico{transform:rotate(180deg)}
+.tool-actions{gap:17px}
+.tool{gap:7px;color:#405675;font-size:13px;line-height:34px;white-space:nowrap}
+.tool:hover,.tool[aria-expanded=true],.tool[aria-pressed=true]{color:var(--blue)}
+.switch{width:29px;height:17px;border-radius:22px;background:#c1cee1;display:flex;align-items:center;padding:2px;transition:background .18s}
+.switch::after{content:"";width:13px;height:13px;border-radius:50%;background:white;box-shadow:0 1px 3px #21437626;transition:transform .18s}
+[aria-pressed=true] .switch{background:var(--blue)}
+[aria-pressed=true] .switch::after{transform:translateX(12px)}
+.display-box{position:relative;padding-left:15px;z-index:4}
+.display-box:before{content:"";position:absolute;left:0;top:8px;height:18px;border-left:1px solid #d4dfeb}
+#display .ico:last-child{width:14px}
+#settings{right:0;min-width:218px;padding:7px 17px 14px}
+#settings h3{color:#7e91ab;font-size:12px;font-weight:500;padding:9px 0 3px}
+#settings h3:not(:first-child){margin-top:5px;border-top:1px solid var(--line)}
+#settings label{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;line-height:35px}
+#settings input{accent-color:var(--blue);width:16px;height:16px}
+/* 记忆色。浅底区分类别，深色用于文字与选中态。 */
+.alkali    {--wash:#ffdce3;--stroke:#f6adbf;--dot:#e93d66;--tone:#a11440}
+.alkaline  {--wash:#ffe6cc;--stroke:#f7bf8f;--dot:#ed8237;--tone:#92400b}
+.transition{--wash:#dcedff;--stroke:#b3d4f6;--dot:#398de1;--tone:#155596}
+.post      {--wash:#f5f6f7;--stroke:#b2b8c0;--dot:#c0c5cb;--tone:#353b42;
+  --metal:linear-gradient(132deg,#fff 3%,#e1e4e8 24%,#fff 44%,#fafafa 55%,#d8dce0 80%,#f9fafb);
+  --metal-active:linear-gradient(132deg,#404852,#707a86 27%,#424a53 52%,#30373e 79%,#555f69)}
+.metalloid {--wash:#eae3ff;--stroke:#cbbaf4;--dot:#8c70db;--tone:#57369a}
+.nonmetal  {--wash:#fff3b8;--stroke:#ebd471;--dot:#e6b409;--tone:#795400}
+.halogen   {--wash:#def3bf;--stroke:#b2d982;--dot:#79b52e;--tone:#366508}
+.noble     {--wash:#d3d9e1;--stroke:#b1bac6;--dot:#768191;--tone:#364454}
+.lanthanide{--wash:#f9e0f5;--stroke:#e7b6de;--dot:#c75bae;--tone:#883176}
+.actinide  {--wash:#cef2e2;--stroke:#95d9c1;--dot:#28aa7e;--tone:#09624c}
+/* 沿用亮银的反光角度与位置，保留每类金属的底色。 */
+:is(.alkali,.alkaline,.transition,.lanthanide,.actinide){
+  --metal:linear-gradient(132deg,
+    color-mix(in srgb,var(--wash) 48%,white) 3%,
+    color-mix(in srgb,var(--wash) 68%,var(--stroke)) 24%,
+    color-mix(in srgb,var(--wash) 20%,white) 44%,
+    color-mix(in srgb,var(--wash) 45%,white) 55%,
+    color-mix(in srgb,var(--wash) 55%,var(--stroke)) 80%,var(--wash));
+  --metal-active:linear-gradient(132deg,var(--tone),
+    color-mix(in srgb,var(--tone) 57%,var(--dot)) 27%,var(--tone) 52%,
+    color-mix(in srgb,var(--tone) 81%,#0c1320) 79%,
+    color-mix(in srgb,var(--tone) 77%,var(--dot)));
+}
+.table-viewport{overflow:visible}
+#periodic{
+  --rows:7;--break:0px;--min-cell:53px;--axis:30px;
+  --cell:clamp(var(--min-cell),min((100svh - var(--head) - var(--toolh) - var(--legend) - var(--gap)*var(--rows) - var(--break) - 26px)/var(--rows),6.4vw),104px);
+  --columns:var(--axis) repeat(18,minmax(0,1fr));
+  display:grid;grid-template-columns:var(--columns);grid-template-rows:25px repeat(7,var(--cell));gap:var(--gap);position:relative
+}
+#periodic.has-series{--break:var(--extra)}
+.series-row{display:grid;grid-column:1/-1;grid-template-columns:var(--columns);grid-template-rows:var(--cell);gap:var(--gap);margin-top:var(--break)}
+.series-row:not([hidden])+.series-row{margin-top:0}
+.series-row:not([hidden]){animation:appear .2s ease-out}
+.corner{position:relative;height:27px;color:var(--dim);font-size:10px}
+.corner span{position:absolute;line-height:1}
+.corner span:first-child{top:0;right:0}
+.corner span:last-child{bottom:0;left:-2px}
+.corner:before{content:"";position:absolute;width:36px;border-top:1px solid #a0b4cf;left:0;top:0;transform:rotate(33deg);transform-origin:top left}
+.axis{font:500 clamp(12px,1vw,15px) 'Helvetica Neue',Arial,sans-serif;letter-spacing:.012em;color:#5b7190;line-height:1;border-radius:5px;font-variant-numeric:tabular-nums}
+.axis:hover,.axis[aria-pressed=true]{background:#e2edff;color:#1654c4;font-weight:700}
+.element,.series{position:relative;border:1px solid var(--stroke);border-radius:clamp(6px,.57vw,10px);color:var(--tone);background:var(--wash);transition:transform .14s,box-shadow .14s,opacity .14s,border-color .14s;min-width:0;font-variant-numeric:tabular-nums}
+.element{
+  --depth:clamp(1.5px,calc(.36 * var(--gap)),3px);
+  --rim:color-mix(in srgb,var(--stroke) 86%,var(--tone));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding-top:calc(var(--cell)*.13);gap:clamp(1px,.18vh,3px);
+  background:var(--metal,linear-gradient(160deg,#ffffff80 0%,#ffffff08 59%,#ffffff00 95%),var(--wash));
+  box-shadow:inset 0 1px 0 #ffffffda,0 var(--depth) 0 var(--rim),0 4px 6px -3px #284b7524;
+  margin-bottom:var(--depth)
+}
+.element sup{position:absolute;top:6%;left:8%;font:500 clamp(10px,.78vw,13px)/1.14 Arial,sans-serif;opacity:.85}
+.element b{font:600 clamp(19px,min(var(--cell)*.39,1.9vw),34px)/1.04 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em}
+.element .cn{font-size:clamp(12px,min(var(--cell)*.216,1.1vw),17px);font-weight:500;line-height:1.25}
+.cn,.roman,.preview-title strong,.card-top h3{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Songti SC",sans-serif}
+.element .mass{display:none}
+.no-name .cn{display:none}
+.with-mass .mass{display:block;font:500 clamp(9px,.73vw,12px)/1.15 Arial}
+.with-mass .element{padding-top:9px;gap:0}
+.with-mass .element b{font-size:clamp(18px,min(var(--cell)*.326,1.73vw),31px)}
+.with-mass .element .cn{font-size:clamp(11px,var(--cell)*.18,15px)}
+.with-mass#periodic{--min-cell:63px}
+:is(.element,.element-sample){
+  --light:color-mix(in srgb,var(--tone) 62%,var(--dot));
+  --shade:color-mix(in srgb,var(--tone) 81%,#0c1320);
+  --glow:color-mix(in srgb,var(--tone) 32%,transparent);
+}
+:is(.element.active,.element:not(.muted):focus-visible,.element-sample){
+  background:var(--metal-active,linear-gradient(150deg,var(--light),var(--tone) 76%,var(--shade)));
+  border-color:var(--tone);
+  box-shadow:inset 0 1px 1px #ffffff73,0 var(--depth,3px) 0 var(--shade),0 6px 12px -4px var(--glow)
+}
+:is(.element.active,.element:focus-visible) sup{opacity:1}
+.element.active,.element:not(.muted):focus-visible{color:white;z-index:1}
+.element.noble:not(.active,:focus-visible){background:var(--wash)}
+.legend-key.post i{background:var(--metal);box-shadow:inset 0 0 0 1px #959da7}
+@media(hover:hover){
+  .element:not(.muted):hover{transform:translateY(-3px);z-index:2;box-shadow:inset 0 1px 1px #ffffff73,0 3px 0 var(--shade),0 9px 15px -4px var(--glow)}
+  .element:hover::after{content:'';position:absolute;inset:0 0 -5px}
+}
+.element:active{transform:translateY(1px)}
+.muted{opacity:.23;filter:saturate(.6)}
+.muted:hover,.muted:focus-visible{opacity:1;filter:none}
+.series{border-style:dashed;display:grid;align-content:center;justify-items:center;line-height:1.55;font-size:clamp(11px,.96vw,14px);background:var(--metal)}
+.series b{font-size:clamp(11px,1vw,15px)}
+.series span{display:flex;align-items:center;gap:2px}
+.series-title{grid-column:2/5;display:flex;justify-content:flex-end;align-items:center;font-size:clamp(12px,1vw,15px);gap:8px;padding-right:clamp(9px,1.7vw,36px);color:var(--tone);font-weight:600}
+.series-title span{color:var(--dim);font:12px/1.1 Arial,sans-serif}
+.series-title:hover{color:var(--blue)}
+.series:hover,.series[aria-expanded=true]{border:1px solid var(--tone)}
+/* Fixed preview area in the gap between groups 2 and 13. */
+.preview{grid-column:4/14;grid-row:2/5;text-align:left;position:relative;justify-content:center;width:100%;height:100%;container-type:inline-size}
+.overview{
+  --u:clamp(.74px,min(.158cqw,calc(var(--cell)*.015)),1.38px);
+  --pad-y:calc(15 * var(--u));--gap-x:calc(20 * var(--u));
+  width:min(94%,calc(570 * var(--u)));position:relative;display:flex;flex-direction:column;
+  background:linear-gradient(123deg,white 20%,#f9fcff 83%,white);
+  padding:var(--pad-y) var(--gap-x);border:1px solid #d9e5f4;
+  border-radius:calc(18 * var(--u));box-shadow:inset 0 1px 0 white,0 2px 0 #e2ebf6,0 8px 22px -10px #254e9433;
+  transition:border-color .16s,box-shadow .16s;
+}
+.preview:hover .overview{border-color:#acc7f0;box-shadow:inset 0 1px 0 white,0 2px 0 #d2e5ff,0 8px 24px -9px #254e943d}
+.focus-body,.particle-stats,.particles,.place,.substance-line,.isotope-head,.isotopes{display:flex;align-items:center}
+.focus-body{gap:var(--gap-x);position:relative}
+.element-sample{
+  flex:none;position:relative;display:grid;place-items:center;color:#fff;line-height:1;
+  width:calc(94 * var(--u));aspect-ratio:1;border-radius:16%;container-type:inline-size;
+}
+.element-sample:after{content:"";position:absolute;inset:5%;border-radius:12%;border:1px solid #ffffff2e}
+.element-sample>span{position:absolute;top:10%;left:11%;font:500 14cqw/1.1 Arial,sans-serif}
+.element-sample strong{font:600 47cqw/1 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.04em;padding-top:6cqw;text-shadow:0 1px 2px var(--shade)}
+.preview-copy{display:flex;flex-direction:column;align-items:flex-start;gap:calc(8 * var(--u));flex:1;min-width:0}
+.preview-title{gap:calc(10 * var(--u));line-height:1.2;flex-wrap:wrap}
+.preview-title strong{font-size:max(20px,calc(27 * var(--u)));font-weight:650}
+.preview-title span{font:500 max(12px,calc(16 * var(--u))) "Helvetica Neue",Arial;color:#637c9c}
+.place,.atomic-weight,.particle-stats{font-size:max(11px,calc(13 * var(--u)));color:var(--dim);line-height:1.45}
+.place{white-space:nowrap;gap:calc(8 * var(--u));color:var(--text)}
+.place i{height:3px;width:3px;border-radius:50%;background:#97adca}
+.atomic-weight b,.particle-stats b{font-weight:620;color:var(--ink);font-variant-numeric:tabular-nums}
+.nuclide-peek{display:grid;align-content:center;justify-items:center;gap:calc(8 * var(--u));padding:0 calc(15 * var(--u)) 0 var(--gap-x);border-left:1px solid var(--line);min-width:calc(185 * var(--u))}
+.particles{justify-content:center;gap:calc(29 * var(--u));color:var(--ink)}
+.specimen{display:grid;justify-items:center;align-items:center;gap:calc(4 * var(--u))}
+.specimen small{font-size:max(10px,calc(11.8 * var(--u)));color:var(--dim)}
+.notation{display:inline-flex;align-items:center;font:max(25px,calc(34 * var(--u)))/1 'Times New Roman','Songti SC',serif;font-style:normal;white-space:nowrap;color:#102b50}
+.pre-index{display:grid;grid-template-rows:1fr 1fr;justify-items:end;gap:.035em;margin-right:.04em}
+.notation :is(sup,sub){font-size:.5em;vertical-align:baseline;line-height:.97;font-variant-numeric:lining-nums}
+.notation .charge{font-size:.55em;align-self:flex-start;margin-left:.04em;color:var(--blue)}
+.particle-stats{gap:calc(15 * var(--u));white-space:nowrap}
+.particle-stats b{font-size:1.12em}
+.substance-line{margin-top:var(--pad-y);padding-top:calc(11 * var(--u));border-top:1px solid var(--line);font-size:max(11.5px,calc(13.5 * var(--u)));color:var(--text);line-height:1.5;gap:calc(12 * var(--u))}
+.substance-line strong{display:flex;align-items:baseline;gap:.55em;color:var(--blue);white-space:nowrap;font-weight:600;flex:none}
+.substance-line b{font:600 1.2em 'Helvetica Neue',Arial,sans-serif}
+.substance-line small{margin-left:auto;color:var(--dim);white-space:nowrap;font-size:max(11px,calc(11.7 * var(--u)))}
+.more-indicator{position:absolute;right:calc(10 * var(--u));top:calc(10 * var(--u));color:#829abc;transition:transform .2s,color .2s}
+.more-indicator .ico{transform:rotate(-45deg);width:16px;height:16px}
+.preview:hover .more-indicator{transform:translate(1px,-1px);color:var(--blue)}
+@container (max-width:520px){
+  .overview{--gap-x:12px;--pad-y:12px;width:95%}
+  .nuclide-peek{min-width:0;padding:0 5px 0 12px}
+  .particle-stats{gap:10px}
+  .preview-title{gap:5px}
+  .preview-title span{font-size:12px}
+  .place{gap:5px;font-size:11px}
+  .substance-line{gap:9px}
+  .more-indicator,.substance-line small{display:none}
+}
+@container (max-width:455px){
+  .overview{--gap-x:10px}
+  .element-sample{width:59px}
+  .preview-title span{font-size:11px}
+  .nuclide-peek{padding:0 3px 0 10px}
+  .place:has(.place-category) i:last-of-type,.place .place-category{display:none}
+  .particles{gap:12px}
+  .notation{font-size:23px}
+  .particle-stats{gap:7px}
+}
+@container (max-width:375px){
+  .overview{width:100%;--gap-x:9px}
+  .element-sample{width:53px}
+  .preview-title span{display:none}
+  .more-indicator{display:none}
+  .particle-stats,.place,.atomic-weight{font-size:10px}
+  .nuclide-peek{padding:0 0 0 8px}
+}
+@container (max-width:320px){
+  .overview{--gap-x:6px}
+  .element-sample{width:43px}
+  .place{gap:2px}
+  .particle-stats{gap:4px}
+}
+.diagram{display:block;fill:none;stroke:#101b2d;stroke-width:1.9;height:106px;width:auto;max-width:100%;margin:12px auto 5px;overflow:visible}
+.diagram text{font:25px 'Times New Roman',serif;fill:#101b2d;stroke:none;text-anchor:middle}
+
+.guide{justify-content:space-between;gap:8px;color:var(--dim);font-size:12px}
+.guide>div,#notes{gap:7px}
+.guide .ico{width:15px}
+.guide-extra{padding-left:14px;margin-left:10px;border-left:1px solid var(--line)}
+#notes{color:var(--dim);font-size:12px;white-space:nowrap}
+#clear-filter,#notes:hover{color:var(--blue)}
+#clear-filter{margin-left:8px}
+dialog{border:0;padding:0;box-shadow:0 10px 70px #102b5440;color:var(--ink);outline:none}
+dialog::backdrop{background:#0d2b5333;backdrop-filter:blur(3px)}
+#sheet{margin:0 0 0 auto;height:100%;height:100dvh;max-height:100dvh;max-width:100vw;width:445px;border-radius:20px 0 0 20px}
+#topic[open],#sheet[open]{display:flex;flex-direction:column}
+#sheet[open]{animation:slide .22s ease-out}
+.sheet-bar,.sheet-footer{justify-content:space-between;padding:15px 22px 15px 26px;flex:none;border-bottom:1px solid var(--line)}
+.sheet-bar h2{font-size:16px;font-weight:620}
+.sheet-content{padding:25px 27px;flex:1;overflow:auto;overscroll-behavior:contain}
+.card-top{gap:22px}
+.card-top .element-sample{width:90px}
+.card-top h3{font-size:27px;font-weight:650;line-height:1.2}
+.card-top h3 span{font:500 16px Arial;color:var(--dim)}
+.card-top p{color:var(--text);margin:5px 0}
+.sheet-content{--u:1px}
+.isotope-card{background:linear-gradient(130deg,#f7faff,#f0f6ff);padding:17px 18px;margin:25px 0 16px;border-radius:14px;border:1px solid #dfebfa}
+.isotope-head{justify-content:space-between;flex-wrap:wrap;gap:8px}
+.isotopes{gap:4px;flex-wrap:wrap}
+.isotopes button{padding:5px 8px;line-height:1.4;border-radius:7px;font-weight:550;color:var(--text);font-size:13px}
+.isotopes button:hover{background:#dceaff}
+.isotopes button[aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 0 0 1px #ccdffb,0 2px 4px #475c8514}
+.nuclide-data .particles{margin:18px auto 14px;justify-content:space-evenly;gap:4px}
+.nuclide-data .notation{font-size:38px}
+.nuclide-data p{line-height:1.7;color:var(--dim);font-size:13px;padding-top:12px;border-top:1px solid var(--line)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:13px 0 11px;background:white;border-radius:10px;font-size:12px;color:var(--dim);margin-bottom:14px}
+.metrics b{display:block;color:var(--ink);font:600 20px/1.35 Arial;margin-top:3px}
+.metrics>div+div{border-left:1px solid var(--line)}
+.mini-drawing{padding:14px 0;border-block:1px solid var(--line);margin-top:20px}
+.mini-drawing summary{display:flex;align-items:center;justify-content:space-between;font-weight:550;list-style:none}
+.mini-drawing summary::-webkit-details-marker{display:none}
+.mini-drawing[open] summary .ico{transform:rotate(180deg)}
+.sheet-content h4,.source-content h3{font-weight:630;font-size:15px}
+.card-lesson{margin-top:20px}
+.card-lesson h4{gap:7px}
+.card-lesson h4 span{margin-left:auto;font-size:12px;font-weight:400;color:var(--dim)}
+.card-lesson p,.source-content p{color:var(--text);line-height:1.8;margin:6px 0 0}
+
+.related{margin-top:24px}
+.related>div{gap:8px;margin-top:11px;flex-wrap:wrap}
+.chip{border-radius:8px;border:1px solid var(--line);background:white;font-size:14px;font-weight:500;color:var(--text);padding:7px 14px}
+.chip:hover,.chip[aria-pressed=true]{color:var(--blue);border-color:#8fb6fa;background:#eff6ff}
+.records{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.records .chip{padding:6px 0}
+.records .chip[aria-current]{opacity:1;background:#2468df;border-color:#2468df;color:white}
+.record-note h4{color:var(--blue)}
+.sheet-footer{border:0;border-top:1px solid var(--line);padding:16px 25px;color:var(--dim);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.sheet-footer button{line-height:32px;gap:6px;color:var(--blue)}
+#source-dialog{width:500px;border-radius:17px;max-height:90svh}
+.source-content{padding:4px 26px 26px}
+.source-content h3{margin-top:16px}
+#references a{display:block;text-decoration:none;margin-top:7px}
+#references a:hover{text-decoration:underline}
+@keyframes slide{from{transform:translateX(80%);opacity:.5}to{transform:none;opacity:1}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@media(min-width:1700px){:root{--head:92px}}
+@media(max-width:1190px){
+  :root{--pad:2vw}
+  .legend-key i{width:10px;height:10px}
+  .tool-actions{gap:12px}
+  .element sup{font-size:9.5px}
+}
+@media(max-width:1030px){
+  :root{--pad:15px;--gap:3px}
+  .tools{height:auto;min-height:var(--toolh);padding:8px 0}
+  .series-title{gap:5px}
+  .series-title span{display:none}
+  .series b{font-size:9px}
+  .identity{width:105px}
+  .search-box{width:181px;margin-right:0}
+  .search-box kbd{display:none}
+  .search-box input{padding-right:4px;font-size:12px}
+  .bar-actions{gap:1px}
+  .element{padding-top:10px}
+  .element b{font-size:18px}
+  .element sup{font-size:9px}
+  .element .cn{font-size:11px}
+}
+@media(max-width:800px){
+  :root{--head:63px;--cell:65px;--gap:4px;--pad:17px}
+  .bar-row{gap:13px}
+  .page-title{padding-left:13px;font-size:15px}
+  #small-preview{margin:6px 0 10px;min-height:clamp(154px,29vw,177px);display:flex;align-items:center}
+  #small-preview .preview{height:auto;width:100%;max-width:595px;margin:auto}
+  #small-preview .overview{width:100%}
+  .tools{flex-direction:column-reverse;padding:6px 0;gap:0}
+  .guide:has(#clear-filter[hidden]){display:none}
+  .guide{min-height:30px}
+  #notes span{display:none}
+  #notes{width:30px;justify-content:center;height:34px}
+  .tool-actions{width:100%;justify-content:space-between}
+  .display-box:before{display:none}
+  #zoom{display:flex}
+  #results{left:auto;right:0}
+  .table-viewport{overflow-x:auto;margin:0 calc(-1 * var(--pad));padding:0 var(--pad) 12px;overscroll-behavior-x:contain}
+  #periodic{width:1140px;--cell:63px;position:relative}
+  #periodic::before{content:'元素周期表';grid-column:4/14;grid-row:2/5;align-self:center;justify-self:center;font-size:clamp(16px,3.8vw,23px);font-weight:550;letter-spacing:.18em;color:#526d91}
+  .element b{font-size:23px}
+  .element .cn{font-size:13px}
+  .element sup{font-size:11px}
+  .guide-extra{display:none}
+  #sheet{border-radius:0}
+  .sheet-content{padding:18px}
+  .sheet-bar,.sheet-footer{padding:13px 18px}
+  #periodic:not(.zoomed){width:100%;--axis:19px;--gap:2px;--cell:clamp(50px,8vw,60px)}
+  #periodic:not(.zoomed) .axis{font-size:10px;letter-spacing:-.02em}
+  #periodic:not(.zoomed) .corner{visibility:hidden}
+  #periodic:not(.zoomed) :is(.element,.series){padding:0;border-radius:4px;gap:2px}
+  #periodic:not(.zoomed) .element{--depth:1px}
+  #periodic:not(.zoomed) .element b{font-size:clamp(12px,2.42vw,17px)}
+  #periodic:not(.zoomed) .element{padding-top:9px}
+  #periodic:not(.zoomed) .element sup{font-size:9px;top:4%}
+  #periodic:not(.zoomed) :is(.mass,.series b,.series-title i){display:none}
+  #periodic:not(.zoomed) .series-title{grid-column:1/5;justify-content:center;padding:0;font-size:12px}
+  #periodic:not(.zoomed) .series span{flex-direction:column;font-size:11px;gap:0}
+  #periodic:not(.zoomed) .cn{font-size:11px}
+}
+@media(max-width:550px){
+  .identity{width:92px}
+  .page-title{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  .search-box{width:min(44vw,187px)}
+  .search-box input{font-size:12px;height:36px}
+  .search-box input:focus{font-size:16px}
+  .bar-actions{gap:6px}
+  #expand{display:none}
+  #results{right:-40px}
+  .guide{font-size:11px}
+  .legend-key i{width:8px;height:8px}
+  .table-viewport{padding-left:8px;padding-right:8px}
+  .tool{font-size:12px}
+}
+@media(max-width:499px){
+  #periodic:not(.zoomed){--axis:12px;--gap:1px;--cell:clamp(35px,9.7vw,47px);row-gap:3px}
+  #periodic:not(.zoomed) :is(.cn,.element sup){display:none}
+  #periodic:not(.zoomed) :is(.element,.series){border:0;border-radius:3px;padding:0}
+  #periodic:not(.zoomed) .element b{font-size:clamp(9px,2.64vw,13px)}
+  #periodic:not(.zoomed) .axis{font-size:clamp(8px,2.3vw,10px);letter-spacing:-.065em}
+  #periodic:not(.zoomed) .series span{font-size:10px;max-width:1em;line-height:1.23}
+  #periodic:not(.zoomed) .series-title{font-size:11px;gap:1px}
+  #periodic:not(.zoomed) .series{border:1px dashed var(--tone)}
+}
+@media(max-width:365px){
+  :root{--pad:11px}
+  .identity{width:80px}
+  .bar-actions .icon-button{width:30px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important}}
+
+/* 两排分类固定在表格下方，与表格的横向滚动区分开。 */
+#legend{min-height:var(--legend);display:grid;align-content:center;gap:6px;padding:10px 0 6px}
+#topic-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,18px);width:min(950px,100%);margin:auto}
+.topic-link{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--tone);border:1px solid var(--stroke);border-radius:10px;padding:0 14px;height:clamp(41px,4.9svh,50px);background:color-mix(in srgb,var(--wash) 45%,white);transition:background .16s,border-color .16s}
+.topic-link b{font-size:14px;white-space:nowrap;font-weight:630}
+.topic-link span{font-size:12px;white-space:nowrap}
+.topic-link .ico{width:15px;margin-left:auto}
+.topic-link:hover,.topic-link:focus-visible,.topic-link.highlighted{border-color:var(--dot);background:var(--wash)}
+#other-keys{display:flex;align-items:center;justify-content:center;gap:clamp(20px,3.1vw,58px)}
+#topic{width:min(548px,94vw);max-width:none;max-height:min(90svh,850px);border-radius:20px;animation:appear .18s ease-out}
+#topic .sheet-bar{padding:11px 18px 11px 26px}
+#topic-title{display:flex;align-items:center;gap:9px;color:var(--tone)}
+#topic-title:before{content:'';display:block;width:12px;height:12px;background:var(--dot);border-radius:3px}
+#topic .sheet-footer{padding:10px 26px;gap:8px}
+#topic-source{font-size:12px;line-height:1.5}
+#topic-filter{font-size:13px;color:var(--tone);white-space:nowrap;font-weight:600}
+#topic-filter:hover{text-decoration:underline}
+.topic-content{overflow:auto;padding:21px 26px 24px;overscroll-behavior:contain;line-height:1.75;color:var(--text)}
+.topic-content h3{font-size:21px;line-height:1.45;letter-spacing:.01em;color:var(--ink)}
+.topic-content h4{margin-top:18px;color:var(--ink);font-size:15px}
+.topic-content p{margin-top:6px}
+.topic-content strong,.formula{color:var(--tone);font-weight:620}
+.formula{text-align:center;margin:12px auto;font-size:18px;line-height:1.5;font-variant-numeric:tabular-nums}
+.formula sup{font-size:.7em;line-height:0}
+.comparison{margin:14px 0 0;background:color-mix(in srgb,var(--wash) 45%,white);border:1px solid var(--stroke);border-radius:13px;padding:14px 16px}
+.comparison table{width:100%;border-collapse:collapse;text-align:center}
+.comparison th{font-size:12px;font-weight:500;color:var(--tone)}
+.comparison td{font-weight:550;color:var(--ink);font-variant-numeric:tabular-nums}
+.comparison :is(td,th){padding:3px}
+.comparison tr+tr,.comparison tbody{border-top:1px solid var(--stroke)}
+.examples{display:flex;gap:6px}
+.examples button{flex:1;padding:6px 0;border:1px solid var(--stroke);background:white;border-radius:8px;color:var(--tone);font-weight:560;font-size:13px}
+.examples button:hover{border-color:var(--tone)}
+.examples [aria-pressed=true]{background:var(--tone);border-color:var(--tone);color:#fff}
+.orbitals,.level>div{display:flex;justify-content:center}
+.orbitals{gap:24px;margin:14px auto 9px}
+.level{text-align:center;font:500 14px/1.6 Arial,sans-serif;color:var(--tone)}
+.level>div{margin-bottom:4px}
+.level span{width:36px;line-height:34px;font-size:23px;border:1.5px solid currentColor;background:white;color:var(--ink)}
+.level span+span{border-left:0}
+.substances{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;line-height:1.7}
+.topic-content>.substances{margin:12px 0;padding:10px 0;border-block:1px solid var(--line)}
+.substances div+div{border-left:1px solid var(--line)}
+.substances b{display:block;font-size:17px;color:var(--tone)}
+.halogen .substances div:nth-child(2) b{color:#913e27}
+.halogen .substances div:nth-child(3) b{color:#39284c}
+.conductivity{color:var(--tone);text-align:center;margin-top:8px;font-size:12px}
+@media(max-width:1030px){
+  .topic-link{gap:6px;padding:0 10px}
+  .guide-extra{display:none}
+  .tools{padding:4px 0}
+}
+@media(max-width:800px){
+  .topic-link{gap:5px;padding:0 8px}
+  .topic-link span{display:none}
+  #other-keys{justify-content:space-evenly;gap:6px}
+  #legend{padding-top:3px;min-height:90px}
+}
+@media(max-width:550px){
+  #topic-links{gap:5px}
+  .topic-link{gap:4px;padding:0 3px;height:39px;border-radius:8px}
+  .topic-link b{font-size:clamp(11px,3vw,13px)}
+  .topic-link i{width:8px;height:8px}
+  .topic-link .ico{width:11px;margin:0}
+  #other-keys{justify-content:space-between;gap:2px}
+  .legend-key{flex-direction:column;gap:5px;font-size:clamp(10px,2.85vw,12px);line-height:1.3;min-width:36px;padding:6px 1px}
+  .legend-key .ico{position:absolute;right:0;top:3px;width:10px}
+  .legend-key i{width:9px;height:9px}
+  #topic .sheet-bar,#topic .sheet-footer{padding:9px 15px}
+  .topic-content{padding:18px 15px}
+  .topic-content h3{font-size:18px}
+  .comparison{padding:11px 8px}
+  .level span{width:clamp(27px,8vw,36px);font-size:20px;line-height:30px}
+  .orbitals{gap:15px}
+  .examples button,.substances{font-size:12px}
+  .formula{font-size:16px}
+  #topic-source{font-size:11px}
+}
+@media(max-width:385px){
+  .topic-link .ico{display:none}
+  .legend-key{min-width:31px}
+  .legend-key .ico{right:0;width:8px}
+}
+
+</style>
+  <style>
+#intro{position:fixed;inset:0;background:radial-gradient(ellipse at 65% 45%,#194b38,#082d21 48%,#01150f 94%);z-index:1000;isolation:isolate;overflow:hidden;color:#f1ffe8;display:grid;place-items:center;user-select:none}
+#mist,.film-vignette,.film-grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mist{animation:fog-in 1.3s both}
+.film-vignette{background:radial-gradient(ellipse at 50% 46%,#00231727 10%,#00271710 46%,#00161085 80%,#000c09ba)}
+.film-grain{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='175' height='175'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23aaa' filter='url(%23t)' opacity='.68' d='M0 0h175v175H0z'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:.48;animation:grain .36s steps(3) infinite}
+.film-grid{position:absolute;display:grid;grid-template-columns:repeat(8,1fr);width:154vmax;gap:.5vmax;transform-origin:47% 50%;animation:grid-drift 2.1s cubic-bezier(.22,.57,.36,1) both;mask-image:radial-gradient(ellipse,#000 35%,transparent 75%);font-family:Helvetica,Arial,sans-serif}
+.film-grid div{aspect-ratio:1;display:grid;place-items:center;border:2px solid #daf4bba6;font-weight:700;font-size:10vmax;line-height:1;position:relative}
+.film-grid small{font:400 2.45vmax/1.1 Arial;position:absolute;top:5%;right:6%}
+.film-center{position:relative;width:min(47vw,74vh,700px);transform-origin:top left;will-change:transform;padding:0;filter:drop-shadow(0 5px 15px #00160b66)}
+.film-title{width:100%;animation:title-push 4.1s cubic-bezier(.12,.7,.19,1) both}
+.clarity-logo{display:block;width:100%;height:auto;overflow:visible}
+.film-title .enamel,.film-title .suffix{transform-box:fill-box;transform-origin:center}
+.film-title .block-Cl .enamel{animation:reveal-cl .93s .54s cubic-bezier(.2,.7,.22,1) both}
+.film-title .block-Ar .enamel{animation:reveal-ar .93s .9s cubic-bezier(.18,.72,.22,1) both}
+.film-title .suffix{animation:reveal-ity 1s 1.32s cubic-bezier(.17,.73,.23,1) both}
+.film-center p{margin:5.5% 0 0;font:500 clamp(10px,1.27vw,19px)/1.6 "Avenir Next",Arial,sans-serif;letter-spacing:.49em;text-indent:.49em;white-space:nowrap;text-align:center;animation:reveal-sub 1.1s 1.72s both;color:#e6f1d7}
+#skip-intro{position:absolute;bottom:max(5vh,20px);right:4vw;display:flex;align-items:center;gap:10px;border-radius:22px;padding:11px 17px;background:#051c1555;border:1px solid #d5f9df55;color:#edfff1;letter-spacing:.06em;font-size:13px;animation:appear .4s .21s both}
+#skip-intro:hover{background:#f6fff21c}
+#intro.leaving{pointer-events:none;animation:outro .64s .06s both}
+#intro.leaving :is(.film-center p,#skip-intro){animation:outro .15s both}
+#intro.still *{animation:none}
+#intro.still .film-grid{opacity:0}
+@keyframes fog-in{from{opacity:.34}to{opacity:1}}
+@keyframes grain{0%{background-position:0 0}45%{background-position:35px 28px}100%{background-position:117px 31px}}
+@keyframes grid-drift{0%{opacity:0;transform:translate(-9%,3%) scale(1.28);filter:blur(5px)}20%{opacity:.24}51%{opacity:.12;filter:blur(0)}100%{opacity:0;transform:translate(2%,0) scale(.52);filter:blur(4px)}}
+@keyframes title-push{0%{transform:scale(1.29)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes reveal-cl{0%{transform:translateX(-75%) scale(1.55);opacity:0;filter:blur(11px)}48%{opacity:1}100%{transform:none;opacity:1;filter:none}}
+@keyframes reveal-ar{0%{transform:translate(64%,10%) scale(.72);opacity:0;filter:blur(8px)}100%{transform:none;opacity:1;filter:none}}
+@keyframes reveal-ity{from{opacity:0;transform:translateX(13%);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes reveal-sub{from{opacity:0;transform:translateY(55%);letter-spacing:.35em}to{opacity:1;transform:none;letter-spacing:.49em}}
+@keyframes outro{from{opacity:1}to{opacity:0}}
+@media(max-width:700px){.film-center{width:min(78vw,83vh)}.film-center p{font-size:min(2.35vw,2.8vh)}}
+
+#intro.still #mist{visibility:hidden}
+
+</style>
+<style>
+.view-modes{display:flex;flex:none;gap:2px;background:#eaf0f9;padding:3px;border-radius:10px;box-shadow:inset 0 0 0 1px #dfe8f5}
+.view-modes button{font-size:13px;color:#455f80;line-height:29px;padding-inline:clamp(12px,1.28vw,24px);font-weight:550;border-radius:8px;white-space:nowrap}
+.view-modes button:hover{background:#fff9;color:var(--blue)}
+.view-modes [aria-pressed=true],.view-modes [aria-pressed=true]:hover{color:white;background:#2164d6;box-shadow:0 1px 4px #24529333}
+.tools{margin-block:3px 0}
+.guide{margin-right:auto;padding-left:10px}
+@media(max-width:1320px){.guide-extra{display:none}}
+@media(max-width:1080px){
+  .guide:has(#clear-filter[hidden]){display:none}
+  .view-modes button{font-size:12px;padding-inline:10px}
+  .tool-actions{gap:10px}
+  #notes span{display:none}
+}
+@media(max-width:910px){
+  .guide{padding:0}
+  .guide>div>.ico,.guide:has(#clear-filter:not([hidden])) #guide-copy{display:none}
+}
+@media(max-width:800px){
+  .tools{gap:6px}
+  .guide{margin:auto}
+  .view-modes{width:100%;max-width:550px}
+  .view-modes button{flex:auto;padding-inline:3px;line-height:31px}
+  .guide:has(#clear-filter:not([hidden])) #guide-copy{display:inline}
+}
+
+/* Preserve position and depth while using a single scale across all periods. */
+#table-view:not([data-mode=normal]) #periodic :is(.element,.series){
+  --shade:#afbed4;--stroke:#dce4ef;--rim:#d3deed;--glow:#adc2e236;
+  background:linear-gradient(144deg,#fbfdff,#eef3f9);border-color:var(--stroke);color:#788ba5;
+}
+#table-view:not([data-mode=normal]) #periodic .series-title{color:var(--dim)}
+#table-view:not([data-mode=normal]) #periodic .element:is(.measured,.recorded){
+  --density:calc(100% * var(--level,.83));
+  --shade:#7596cb;--rim:color-mix(in srgb,#91bbec,#194696 var(--density));
+  --stroke:color-mix(in srgb,#91c3f7,#1a4dac var(--density));
+  background:linear-gradient(155deg,#ffffff20,transparent 60%),color-mix(in srgb,#d8eeff,#1555c4 var(--density));
+  color:#0c3369;
+}
+#table-view:not([data-mode=normal]) #periodic .element:is(.deep,.recorded){color:#fff}
+#table-view:not([data-mode=normal]) #periodic .element.active{outline:2px solid #1248a3;outline-offset:1px}
+#table-view:not([data-mode=normal]) #periodic .element.peer:not(.active){outline:1px dashed #2360c3;outline-offset:1px}
+#table-view:is([data-mode=radius],[data-mode=outer]) .element .mass{display:none}
+.measured .cn{display:none}
+.reading-value{font:600 clamp(13px,min(var(--cell)*.232,1.14vw),18px)/1.18 Arial,sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:800px){
+  #periodic:not(.zoomed) .reading-value{font-size:clamp(8px,1.9vw,12px);letter-spacing:-.02em}
+  #periodic:not(.zoomed) .element:is(.active,.peer){outline-offset:-1px!important}
+}
+@media(max-width:365px){#periodic:not(.zoomed) .reading-value{font-size:7.5px}}
+
+/* The graph shares the opening above the transition metals with the usual preview. */
+.trend-box{
+  display:grid;grid-template-columns:28% 1fr;align-items:center;gap:1%;
+  width:93%;max-width:815px;padding:clamp(8px,1.8cqw,16px);
+  background:linear-gradient(115deg,#f0f6ff 0%,#fff 53%);
+  border:1px solid #d5e4f7;border-radius:clamp(12px,2.2cqw,20px);
+  box-shadow:inset 0 1px white,0 4px 12px #2f5d9a08,0 2px 0 #e6eef9;
+}
+.stat{text-align:left;padding:0 .8cqw 0 1.4cqw;display:flex;flex-direction:column;gap:1.2cqw;border-right:1px solid #dbe6f4}
+.stat-name,.stat-peer{line-height:1.55;font-size:clamp(11px,2cqw,15px);color:#4d6588}
+.stat-name{display:flex;gap:1cqw;align-items:center;font-weight:550;color:#214069}
+.stat-name i{height:1em;border-left:1px solid #bbcade}
+.stat-value{color:#175bcb;font:630 clamp(25px,6cqw,51px)/1.06 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.04em}
+.stat-value small{font:550 clamp(12px,2.58cqw,20px)/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;letter-spacing:0}
+.plot{position:relative;margin:0 0 0 .6cqw;min-width:0}
+.plot svg{width:100%;display:block;overflow:visible}
+.plot text{font:500 12px Arial,sans-serif;fill:#536b89}
+.plot circle{fill:#fff;stroke:#216ce1;stroke-width:2.1}
+.plot .current circle{r:5.6;fill:#135ee1;stroke:white;stroke-width:2;filter:drop-shadow(0 0 3px #4488fdaa)}
+.plot .counterpart circle{r:4.6;stroke:#135ee1;stroke-width:2.5}
+.plot :is(.current,.counterpart) text{font-weight:700;fill:#1053c8}
+.plot :is(.current,.counterpart) line{stroke:#3777e3}
+.plot .target{position:absolute;top:0;height:100%;transform:translateX(-50%);border-radius:4px;cursor:crosshair}
+.plot .target:focus-visible{outline-offset:-1px}
+@container (max-width: 555px){
+  .trend-box{width:96%;display:flex;flex-direction:column;gap:7px}
+  .stat{width:100%;flex-direction:row;align-items:baseline;border:0;gap:2cqw;justify-content:center}
+  .stat-value{font-size:21px}
+  .stat-peer{white-space:nowrap}
+  .plot{width:100%;max-width:310px}
+}
+@media(min-width:801px) and (max-height:790px){
+  .trend-box{padding:7px 9px}
+  .plot{max-width:410px;width:100%;justify-self:center}
+}
+@media(max-width:800px){
+  .trend-box{width:100%}
+  .stat-name,.stat-peer{font-size:clamp(10px,3.1cqw,13px)}
+  .trend-box .plot{max-width:384px}
+  .stat-value{font-size:clamp(18px,5cqw,26px)}
+  .plot text{font-size:13px}
+}
+@media(max-width:365px){.stat{gap:5px}.stat-peer,.stat-name{font-size:10px}}
+
+#trend-key{display:flex;align-items:stretch;flex-direction:column;justify-content:center;gap:12px;min-height:calc(var(--legend) - 7px);padding:14px 2px 10px;color:#526a89;font-size:clamp(12px,1vw,14px)}
+.legend-info,.scale,.gray-key,.key-source,.takeaway{display:flex;align-items:center;gap:10px}
+.legend-info{justify-content:space-between}
+.scale{font-variant-numeric:tabular-nums}
+.scale b{color:var(--ink);font-weight:560;margin-right:4px}
+.scale i{height:10px;width:clamp(90px,14vw,240px);border-radius:8px;background:linear-gradient(90deg,#d8eeff,#1555c4);box-shadow:inset 0 0 0 1px #4158821c}
+.gray-key{gap:6px;margin-left:15px}
+.gray-key:before{content:'';width:12px;height:12px;background:#eff4f9;border:1px solid #ccd7e6;border-radius:3px}
+.key-source{gap:6px;font-size:12px}
+.key-source .ico{width:16px}
+.takeaway{border-top:1px solid var(--line);padding-top:12px}
+.takeaway strong{color:#194f9f;font-weight:550}
+.record-choices{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.record-choices button{display:flex;gap:9px;align-items:center;justify-content:center;background:white;border:1px solid #d5e4f9;border-radius:10px;min-height:46px;font-weight:520;padding:4px 6px}
+.record-choices span{word-break:keep-all;line-height:1.35}
+.record-choices b{color:#165bc4;font:600 17px/1 Arial}
+.record-choices button:is(:hover,[aria-pressed=true]){background:#e9f3ff;border-color:#629ae6;color:#165bc4}
+.record-source{text-align:center;font-size:12px}
+.record-source span{display:inline-block;margin-inline:1em}
+@media(min-width:801px){
+  .plot{width:100%;max-width:calc((3 * var(--cell) - 4cqw) / .33);justify-self:center}
+  @container (max-width:555px){.plot{max-width:310px}}
+}
+@media(max-width:1000px){.record-choices{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:801px) and (max-width:1060px) and (min-height:750px){
+  #table-view #periodic{--min-cell:clamp(56px,7.6svh,71px)}
+  .trend-box .plot{max-width:385px}
+  .trend-box .stat-name,.trend-box .stat-peer{font-size:12px}
+  .trend-box .stat-value{font-size:24px}
+  .trend-box .plot text{font-size:13px}
+}
+@media(max-width:800px){
+  #trend-key{padding:6px 0 20px;gap:10px}
+  .legend-info{flex-direction:column;align-items:flex-start;gap:10px}
+  .scale{width:100%;gap:6px;font-size:11px}
+  .scale i{width:auto;flex:1}
+  .gray-key{margin-left:4px}
+  .takeaway{flex-direction:column;align-items:flex-start;gap:5px;padding-top:10px}
+  .record-choices{grid-template-columns:repeat(2,1fr);gap:6px}
+}
+@media(max-width:365px){.scale{gap:4px;font-size:10px}}
+
+</style>
+</head>
+<body>
+  <div id="intro" hidden role="dialog" aria-modal="true" aria-label="Clarity 片头">
+    <canvas id="mist" aria-hidden="true"></canvas>
+    <div class="film-vignette"></div>
+    <div class="film-grid" aria-hidden="true"></div>
+    <div class="film-center">
+      <div class="film-title"></div>
+      <p>SMART PERIODIC TABLE</p>
+    </div>
+    <div class="film-grain" aria-hidden="true"></div>
+    <button id="skip-intro" type="button">跳过片头 <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M4 4l8 6-8 6zM15 4v12"/></svg></button>
+  </div>
+  <div id="app">
+    <header class="appbar">
+      <div class="wrap bar-row">
+        <button class="identity" data-replay type="button" title="重播 Clarity 片头" aria-label="Clarity，重播片头"></button>
+        <h1 class="page-title">元素周期表</h1>
+        <div class="bar-actions">
+          <div class="search-box">
+            <label for="query"><i data-icon="search"></i></label>
+            <input type="search" id="query" placeholder="搜索名称、符号或序号" aria-label="搜索元素" autocomplete="off" spellcheck="false" aria-controls="results" role="combobox" aria-autocomplete="list" aria-expanded="false">
+            <kbd>/</kbd>
+            <div id="results" role="listbox" hidden></div>
+          </div>
+          <button type="button" class="icon-button" data-replay title="重播片头" aria-label="重播片头"><i data-icon="play"></i></button>
+          <button type="button" class="icon-button" id="expand" title="全屏显示" aria-label="全屏显示"><i data-icon="expand"></i></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="table-view" aria-label="元素周期表">
+        <div class="tools">
+          <div class="guide">
+            <div><i data-icon="pointer"></i><span id="guide-copy" aria-live="polite">点击元素查看知识卡</span><span class="guide-extra">点击周期或族可高亮整行、整列</span><button id="clear-filter" hidden>清除高亮 ×</button></div>
+          </div>
+          <div class="tool-actions">
+            <button id="notes" aria-label="沪科技版 · 高中化学，教材与标注说明"><i data-icon="book"></i><span>沪科技版 · 高中化学</span></button>
+            <button id="focus20" class="tool" aria-pressed="false"><span class="switch"></span>前 20 号</button>
+            <button id="zoom" class="tool" aria-pressed="false"><i data-icon="expand"></i><span>放大查看</span></button>
+            <div class="display-box">
+              <button id="display" class="tool" aria-label="显示设置" title="显示设置" aria-expanded="false" aria-controls="settings"><i data-icon="sliders"></i><span>显示</span><i data-icon="down"></i></button>
+              <div id="settings" hidden>
+                <h3>元素格显示</h3>
+                <label>中文名称<input id="show-name" type="checkbox" checked></label>
+                <label>相对原子质量<input id="show-mass" type="checkbox"></label>
+                <h3>族的标注</h3>
+                <label>第 1～18 族<input type="radio" name="group" value="modern" checked></label>
+                <label>主族与副族<input type="radio" name="group" value="legacy"></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="small-preview"></div>
+        <div class="table-viewport" id="period-scroll">
+          <div id="periodic">
+            <button type="button" id="preview" class="preview" aria-describedby="preview-details"></button>
+          </div>
+        </div>
+        <footer id="legend" aria-label="元素分类">
+          <div id="topic-links" role="group" aria-label="分类知识点"></div>
+          <div id="other-keys" role="group" aria-label="高亮或展开其他分类"></div>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-bar"><h2 id="sheet-title">元素知识卡</h2><button class="icon-button" id="close-sheet" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <div class="sheet-content"></div>
+    <div class="sheet-footer"></div>
+  </dialog>
+  <dialog id="topic" aria-labelledby="topic-title">
+    <div class="sheet-bar">
+      <h2 id="topic-title"></h2>
+      <form method="dialog"><button class="icon-button" aria-label="关闭" autofocus><i data-icon="close"></i></button></form>
+    </div>
+    <div class="topic-content"></div>
+    <div class="sheet-footer">
+      <small id="topic-source"></small>
+      <button id="topic-filter"></button>
+    </div>
+  </dialog>
+  <dialog id="source-dialog">
+    <div class="sheet-bar"><h2>教材与标注说明</h2><form method="dialog"><button class="icon-button" aria-label="关闭"><i data-icon="close"></i></button></form></div>
+    <div class="source-content">
+      <h3>学习范围</h3>
+      <p>按上海科学技术出版社《化学》必修第一册第 2～4 章、必修第二册第 5 章选编。过渡金属和类金属专题延伸至选择性必修 2《物质结构与性质》第 1 章。悬浮卡选取正文、实验和表格中的典型例子。核素示例供查阅，无需逐一记忆。</p>
+      <h3>怎样读角标</h3>
+      <p>左上角写质量数，左下角写质子数。离子右上角写所带电荷，中性原子不写电荷。单质分子式中，右下角的数字表示一个分子中该元素的原子个数。</p>
+      <p>质量数等于质子数与中子数之和。同一元素可以有多种核素，氯有氯-35 和氯-37 等，氯元素的相对原子质量约为 35.45。</p>
+      <h3>怎样读这张表</h3>
+      <p>左侧数字表示周期，上方数字表示族。表下第一排可打开分类知识点，第二排可高亮分类或展开镧系、锕系。颜色用于辅助分组。部分重元素按所在列或区着色，不能据此断定其具体性质。</p>
+      <p id="weight-note">元素格左上角为原子序数。方括号内标的是代表核素的质量数。相对原子质量用于查阅，实际计算采用试题所给数据。</p>
+      <h3>参考资料</h3>
+      <div id="references">
+        <a href="https://www.yeyulingfeng.com/wendang/91707187.html" target="_blank" rel="noopener">沪科技版 · 必修第一册 §2.3、§4.1 文字预览 ↗</a>
+        <a href="https://www.yeyulingfeng.com/wendang/91707736.html" target="_blank" rel="noopener">沪科技版 · 选择性必修 2 §1.2、§1.3 文字预览 ↗</a>
+        <a href="https://periodic-table.rsc.org/element/14/silicon" target="_blank" rel="noopener">英国皇家化学学会 · 硅的掺杂和应用 ↗</a>
+        <a href="https://periodic-table.rsc.org/element/32/germanium" target="_blank" rel="noopener">英国皇家化学学会 · 锗与半导体 ↗</a>
+        <a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/coppertable1.htm" target="_blank" rel="noopener">NIST · 铜的基态电子排布 ↗</a>
+        <a href="https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/1982834a-3522-49d2-91b4-367ba2d9e5d0.pkg/pdf.pdf#page=125" target="_blank" rel="noopener">沪科技版 · 必修第一册 §4.2 原子结构 ↗</a>
+        <a href="https://www.yeyulingfeng.com/wendang/91707457.html#:~:text=金属之最" target="_blank" rel="noopener">沪科技版 · 必修第二册第 3 页「金属之最」文字预览 ↗</a>
+        <a href="https://sstp.com.cn/elementary1/797.html" target="_blank" rel="noopener">上海科学技术出版社 · 化学必修第一册 ↗</a>
+        <a href="https://www.sh-genius.cn/" target="_blank" rel="noopener">上海数字教材 ↗</a>
+        <a href="https://www.chemsoc.org.cn/a2613.html" target="_blank" rel="noopener">中国化学会 · 元素中文名 ↗</a>
+        <a href="https://ciaaw.org/abridged-atomic-weights.htm" target="_blank" rel="noopener">CIAAW · 标准原子量简表 ↗</a>
+        <a href="https://ciaaw.org/isotopic-abundances.htm" target="_blank" rel="noopener">CIAAW · 天然同位素丰度 ↗</a>
+        <a href="https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?ascii=html&amp;ele=&amp;isotype=some" target="_blank" rel="noopener">NIST · 核素数据 ↗</a>
+        <a href="https://periodic-table.rsc.org/element/80/mercury" target="_blank" rel="noopener">英国皇家化学学会 · 汞的物态 ↗</a>
+        <a href="https://iupac.org/wp-content/uploads/2022/05/IUPAC_Periodic_Table-04May22.pdf" target="_blank" rel="noopener">IUPAC · 元素周期表（2022）↗</a>
+      </div>
+    </div>
+  </dialog>
+  <script>
+// Clarity wordmark. The two enamel blocks have independent layers for the title sequence.
+(function (scope) {
+  function clarityMark(p = 'clarity', film = false) {
+    const url = key => 'url(#'+p+'-'+key+')';
+    const tile = (x, sym, mass, num, title, path) => `
+      <g class="block-${sym}" transform="translate(${x} 4)">
+        <g class="enamel">
+          <rect width="144" height="144" rx="3" fill="${url('rim')}"/>
+          <rect x="1.8" y="1.8" width="140.4" height="140.4" rx="2" fill="${url('green')}"/>
+          <rect x="3.9" y="3.9" width="136.2" height="136.2" rx="1.2" fill="none" stroke="#e6ffe1" stroke-width="1.7"/>
+          <rect x="5.5" y="5.5" width="133" height="133" fill="none" stroke="#001d12" opacity=".5"/>
+          <path d="M6 6H138V49L6 93Z" fill="${url('silk')}" opacity=".52"/>
+          <rect x="5" y="5" width="134" height="134" fill="${url('glow')}" opacity=".8"/>
+          <g fill="#efffec" font-family="Arial,Helvetica,sans-serif" font-weight="700">
+            <text x="11" y="22.5" font-size="14.5" letter-spacing="-.35">${mass}</text>
+            <text x="132" y="23.5" text-anchor="end" font-size="17">${num}</text>
+            <text x="72" y="131" text-anchor="middle" font-size="10.4" letter-spacing="2.1">${title}</text>
+          </g>
+          <path d="${path}" transform="translate(1 2)" fill="#002615" opacity=".55" fill-rule="evenodd"/>
+          <path d="${path}" fill="${url('chalk')}" fill-rule="evenodd"/>
+          <rect x="4" y="4" width="136" height="136" opacity="${film?'.37':'.22'}" filter="${url('patina')}"/>
+        </g>
+      </g>`;
+    const cl = 'M91 60H70C69 51 64 46 55 46C43 46 37 56 37 72C37 88 43 97 55 97C63 97 69 93 71 82H92C90 102 76 114 55 114C29 114 15 97 15 72C15 46 30 29 55 29C76 29 89 41 91 60ZM102 30H122V113H102Z';
+    const ar = 'M10 113L37 30H64L91 113H69L64 96H36L31 113ZM41 79H60L50.5 47ZM93 52H112V63C116 55 122 50 133 51V70C119 69 113 74 113 86V113H93Z';
+    const rest='M307 56H327V117H307ZM307 33H327V48H307ZM344 39H364V56H377V71H364V95Q364 104 377 102V117Q344 123 344 101V71H335V56H344ZM381 56H403L415 96L426 56H447L425 119Q419 139 407 141Q403 142 387 142V126Q404 128 404 118Z';
+    return `<svg class="clarity-logo" xmlns="http://www.w3.org/2000/svg" width="452" height="152" viewBox="0 0 452 152" role="img" aria-label="Clarity">
+      <title>Clarity</title>
+      <defs>
+        <linearGradient id="${p}-green" x2=".86" y2="1">
+          <stop stop-color="#4b925c"/><stop offset=".18" stop-color="#207149"/><stop offset=".55" stop-color="#045033"/><stop offset=".92" stop-color="#062d20"/><stop offset="1" stop-color="#123d26"/>
+        </linearGradient>
+        <radialGradient id="${p}-glow" cx=".29" cy=".72" r=".75">
+          <stop stop-color="#b5cf60" stop-opacity=".22"/><stop offset=".68" stop-color="#4ea452" stop-opacity=".03"/><stop offset="1" stop-color="#012a14" stop-opacity=".39"/>
+        </radialGradient>
+        <linearGradient id="${p}-rim" x2=".05" y2="1">
+          <stop stop-color="#bfd7b4"/><stop offset=".23" stop-color="#3e7c50"/><stop offset="1" stop-color="#10351e"/>
+        </linearGradient>
+        <linearGradient id="${p}-silk" x2=".6" y2=".9">
+          <stop stop-color="#e4ffc9" stop-opacity=".42"/><stop offset="1" stop-color="#ebffe3" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="${p}-chalk" x1="0" y1="0" x2=".16" y2="1">
+          <stop stop-color="#fbfff0"/><stop offset=".64" stop-color="#fff"/><stop offset="1" stop-color="#dae7d5"/>
+        </linearGradient>
+        <filter id="${p}-patina" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="3" seed="8"/>
+          <feColorMatrix values="0 0 0 0 .01  0 0 0 0 .07  0 0 0 0 .02  5.2 0 0 0 -2.54"/>
+        </filter>
+      </defs>
+      ${tile(1,'Cl','35.45','17','CHLORINE',cl)}
+      ${tile(151,'Ar','39.95','18','ARGON',ar)}
+      <g class="suffix">
+        <path d="${rest}" fill="${film?url('chalk'):'#0b422e'}"/>
+        ${film?'<clipPath id="'+p+'-wear"><path d="'+rest+'"/></clipPath><rect x="304" y="28" width="144" height="117" opacity=".26" filter="'+url('patina')+'" clip-path="'+url('wear')+'"/>':''}
+      </g>
+    </svg>`;
+  }
+  scope.clarityMark=clarityMark;
+})(globalThis);
+
+</script>
+  <script>
+// Low-resolution, single-pass title mist. No external textures or frame history.
+(() => {
+  'use strict';
+  const vertex = `
+    attribute vec2 position;
+    varying vec2 uv;
+    void main(){
+      uv = position * 0.5 + 0.5;
+      gl_Position = vec4(position, 0.0, 1.0);
+    }`;
+
+  const fragment = `
+    precision highp float;
+    varying vec2 uv;
+    uniform sampler2D field;
+    uniform float clock;
+    uniform float aspect;
+    vec3 noise3d(vec2 p) {
+      vec2 f = fract(p);
+      f = f*f*(3.0-2.0*f);
+      return texture2D(field, (floor(p)+f+0.5)/256.0).rgb - 0.5;
+    }
+    float fall(float x) { return exp2(-x*x); }
+    vec2 swirl(vec2 p, vec2 c, float scale, float strength) {
+      vec2 d = p-c;
+      float a = strength*exp2(-dot(d,d)*scale);
+      float s = sin(a), b = cos(a);
+      return c + mat2(b,s,-s,b)*d;
+    }
+    void main(){
+      vec2 screen = uv-0.5;
+      float span = clamp(aspect,0.9,2.2);
+      vec2 p = screen * vec2(span, 1.);
+      float t = clock;
+      vec2 drift = vec2(0.036,0.045)*t;
+      vec2 flow = p-drift;
+      vec2 broad = noise3d(flow*3.6 + vec2(45.,13.)).rg;
+      vec2 sub = p - drift*0.69;
+      vec2 detail = noise3d(sub*7.8 + broad*1.7+10.0).rg;
+      vec2 q = p + broad*0.16 + detail*0.059;
+      q += 0.017*noise3d(sub*17.0 + 2.6*detail).rg;
+      q += 0.004*noise3d(sub*39.0 + 1.3*detail).rg;
+      vec2 v = sub*vec2(5.1,5.9)+broad*0.7;
+      vec2 tr = fract(v)-0.5;
+      float a = (0.7+0.24*t)*(1.0-smoothstep(0.0,0.16,dot(tr,tr)))
+              * sin(floor(v.x)*12.3+floor(v.y)*4.);
+      q += (mat2(cos(a),sin(a),-sin(a),cos(a))*tr-tr)*0.21;
+      // Vortices roll long, fine density bands into translucent sheets.
+      vec2 core = vec2(0.29*span,0.054)+drift*0.54;
+      q = swirl(q, core, 27., 3.75 + 0.58*t);
+      q = swirl(q, core + vec2(-0.09,0.20), 81., -2.35 - 0.42*t);
+      q = swirl(q, vec2(-0.31*span,-0.26)+drift*0.42, 44., -3.34 - 0.53*t);
+      q -= drift*0.66;
+      q += 0.128*noise3d(q*5.1 + flow*0.31 + vec2(33.,7.)).rg;
+      q += 0.046*noise3d(q*10.9 + flow*0.7 + vec2(12.,61.)).gr;
+      q += 0.012*noise3d(q*23.6 + vec2(91.,-t*0.25)).rg;
+      q += 0.003*noise3d(q*55.7 + vec2(7.,t*0.32)).gr;
+      float y = q.y - 0.43*q.x + 0.114;
+      vec2 fil = vec2(q.x*3.3,y*42.0);
+      vec3 ribbon = noise3d(fil + vec2(t*0.15,4.7))*0.68
+                  + noise3d(fil*2.2+18.2)*0.37
+                  + noise3d(fil*4.4+92.1)*0.19
+                  + noise3d(fil*9.3+15.9)*0.09;
+      float body = fall(y*7.7) * (0.31+0.27*ribbon.x+0.14*ribbon.y);
+      float silk = fall((y+0.029)*31.) * (0.36+0.50*ribbon.y)
+                 + fall((y-0.034)*70.) * (0.26+0.35*ribbon.z)
+                 + fall((y+0.12)*29.) * (0.13+0.34*ribbon.x);
+      float wisp = fall((y-0.148)*11.) * (0.13+0.31*ribbon.x)
+                 + fall((y+0.185)*11.) * (0.08+0.17*ribbon.z);
+      float d = max(body+silk+wisp,0.0);
+      // A second, slower sheet crosses the first at a different depth.
+      vec2 p2 = p+0.34*broad+0.07*detail;
+      p2 = swirl(p2,core+vec2(-0.11,0.03),33.,-2.9-t*0.57);
+      p2 = swirl(p2,vec2(-0.22*span,-0.27)+drift*0.3,30.,2.2+t*0.66);
+      p2 += 0.083*noise3d(p2*10.0-t*0.3).rg;
+      p2 += 0.026*noise3d(p2*21.0-t*0.4).rg;
+      float y2 = p2.y-p2.x*0.47+0.067-t*0.012;
+      float f2 = noise3d(vec2(p2.x*8.,y2*81.)).x;
+      float b2 = fall(y2*6.8)*(0.22+f2*0.18)+fall((y2+0.08)*42.)*(0.16+0.16*f2);
+      d = d*0.64+b2;
+      vec2 back = p - drift*0.25;
+      vec3 clouds = noise3d(back*3.1 + 31.2) + 0.52*noise3d(back*6.2 + 79.1)
+                   + 0.18*noise3d(back*14.1+1.5);
+      float veil = fall((back.y - back.x*0.35 + 0.10 + 0.2*clouds.z)*3.95);
+      float light = 1.0 + 0.60*clouds.x + 0.57*clouds.y;
+      float focus = smoothstep(0.11,0.33,abs(screen.x)+0.48*abs(screen.y));
+      float halo = exp2(-dot(screen,screen)*4.8);
+      vec3 col = mix(vec3(0.006,0.044,0.039),vec3(0.019,0.129,0.099),halo);
+      col += vec3(0.035,0.131,0.073)*light*(0.35*halo+veil*0.7);
+      float mist = d*light*(1.02+0.47*noise3d(sub*10.+detail*2.).z)*(0.10+0.90*focus);
+      col += mix(vec3(0.31,0.65,0.46),vec3(0.84,0.98,0.88),smoothstep(0.21,0.84,mist))*mist;
+      col *= (0.69+0.31*halo);
+      gl_FragColor = vec4(col,1.);
+    }`;
+
+  // Some school computers and embedded web views disable WebGL entirely.
+  // Use fewer moving eddies and a small software surface in those cases.
+  function softwareMist(canvas) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return () => {};
+    const {sin,cos,exp,min,max,abs,sqrt} = Math;
+    let frame, last=-100, img, span;
+    const start=performance.now();
+    function draw(time) {
+      frame=requestAnimationFrame(draw);
+      if(time-last<47) return;
+      last=time;
+      const ratio=(canvas.clientWidth||innerWidth)/(canvas.clientHeight||innerHeight);
+      const w=Math.round(sqrt(23500*ratio)), h=Math.round(sqrt(23500/ratio));
+      if(!img || img.width!==w || img.height!==h){
+        canvas.width=w; canvas.height=h;
+        img=ctx.createImageData(w,h);
+        span=max(0.90,min(2.2,ratio));
+      }
+      const t=(time-start)/1000, data=img.data;
+      for(let j=0,i=0;j<h;j++){
+        const y=0.5-j/h;
+        for(let k=0;k<w;k++){
+          const u=k/w-0.5, x=u*span;
+          const bend=sin(x*12+y*8-t*0.7)+sin(x*3-y*14+t*0.38);
+          const cx=(x<0?-0.31:0.29)*span+t*0.017, cy=(x<0?-0.25:0.078)+t*0.021;
+          const dx=x-cx+0.018*bend, dy=y-cy+0.023*sin(9*x+4*y-t+0.8*bend);
+          const rot=(x<0?-3.5:3.8)*(1+t*0.14)*exp(-23*(dx*dx+dy*dy))*min(1,abs(x)*9);
+          const a=cx+dx*cos(rot)-dy*sin(rot), b=cy+dy*cos(rot)+dx*sin(rot);
+          const v=b-a*0.43+0.103+0.052*sin(14*a+8*b-t+0.75*bend)+0.011*sin(33*a-29*b+t);
+          const fog=exp(-38*v*v)*(0.25+0.07*bend+0.09*sin(v*94+6*a+t)+0.051*cos(v*129+4*a));
+          const mist=fog+0.28*exp(-960*(v+0.04)*(v+0.04))+0.16*exp(-600*(v-0.07)*(v-0.07));
+          const halo=exp(-5*(u*u+y*y));
+          const light=mist*min(1,max(0.12,abs(u)*3.2+abs(y)*1.5-0.35));
+          data[i++]=3+6*halo+137*light;
+          data[i++]=11+42*halo+212*light;
+          data[i++]=9+29*halo+164*light;
+          data[i++]=255;
+        }
+      }
+      ctx.putImageData(img,0,0);
+    }
+    draw(start);
+    return ()=>cancelAnimationFrame(frame);
+  }
+
+  function startMist(canvas) {
+    let gl;
+    try {
+      gl = canvas.getContext('webgl', { alpha:false, antialias:false, depth:false, stencil:false });
+    } catch (_) { /* CSS backdrop remains available */ }
+    if (!gl) return softwareMist(canvas);
+    let buffer, texture, program, frame = 0, stopped = false;
+    const shaders = [];
+    function dispose(){
+      if (stopped) return;
+      stopped = true;
+      cancelAnimationFrame(frame);
+      canvas.removeEventListener('webglcontextlost', dispose);
+      if (gl.isContextLost()) return;
+      gl.useProgram(null);
+      if (buffer) gl.deleteBuffer(buffer);
+      if (texture) gl.deleteTexture(texture);
+      if (program) gl.deleteProgram(program);
+      shaders.forEach(s => gl.deleteShader(s));
+    }
+    try {
+      program = gl.createProgram();
+      for (const [type, source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
+        const shader = gl.createShader(type);
+        shaders.push(shader);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      const pos = gl.getAttribLocation(program, 'position');
+      const clock = gl.getUniformLocation(program, 'clock');
+      const aspect = gl.getUniformLocation(program, 'aspect');
+      buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(pos);
+      gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+
+      texture = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D,texture);
+      // Deterministic, seamless vector noise for every replay.
+      const bytes = new Uint8Array(256*256*4);
+      let seed = 2143;
+      for(let i=0;i<bytes.length;i++){
+        seed = (Math.imul(1664525,seed)+1013904223)>>>0;
+        bytes[i] = seed>>>24;
+      }
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.uniform1i(gl.getUniformLocation(program,'field'),0);
+      const begin = performance.now();
+      let last = -100, pixels = 720000, slow = 0;
+      function draw(now) {
+        if (stopped) return;
+        frame = requestAnimationFrame(draw);
+        if (now - last < 21) return;
+        if (now - last > 53 && ++slow >= 4 && pixels > 220000) {
+          pixels *= 0.58;
+          slow = 0;
+        }
+        last = now;
+        const w = canvas.clientWidth || innerWidth;
+        const h = canvas.clientHeight || innerHeight;
+        const scale = Math.min(1.35, Math.sqrt(pixels/(w*h)));
+        const width = Math.max(1,Math.round(w*scale));
+        const height = Math.max(1,Math.round(h*scale));
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width=width;
+          canvas.height=height;
+        }
+        gl.viewport(0,0,width,height);
+        gl.uniform1f(aspect,w/h);
+        gl.uniform1f(clock,Math.max(0,(now-begin)*0.001));
+        gl.drawArrays(gl.TRIANGLES,0,3);
+      }
+      canvas.addEventListener('webglcontextlost', dispose);
+      draw(begin);
+      canvas.style.visibility='';
+    } catch (_) {
+      dispose();
+      canvas.style.visibility='hidden';
+    }
+    return dispose;
+  }
+  window.startMist = startMist;
+})();
+
+</script>
+  <script>
+(()=>{
+  const intro=document.getElementById('intro'),app=document.getElementById('app');
+  const home=document.querySelector('.identity'),title=intro.querySelector('.film-title');
+  const skip=document.getElementById('skip-intro'),frame=intro.querySelector('.film-center');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  home.innerHTML=clarityMark('home');
+  title.innerHTML=clarityMark('title',true);
+  const grid=[['Li',3],['Be',4],['B',5],['C',6],['N',7],['O',8],['F',9],['Ne',10],['Na',11],['Mg',12],['Al',13],['Si',14],['P',15],['S',16],['Cl',17],['Ar',18],['K',19],['Ca',20],['Ga',31],['Ge',32],['As',33],['Se',34],['Br',35],['Kr',36]];
+  intro.querySelector('.film-grid').innerHTML=grid.map(([sym,z])=>'<div><small>'+z+'</small>'+sym+'</div>').join('');
+  let cleanup,transition,ending,timer,lastActive;
+  function finish(){
+    clearTimeout(timer);clearTimeout(ending);
+    transition?.cancel();transition=null;
+    intro.hidden=true;
+    intro.classList.remove('leaving','still');
+    app.inert=false;
+    if(cleanup)cleanup();
+    cleanup=null;
+    document.documentElement.classList.remove('in-film');
+    if(lastActive) lastActive.focus({preventScroll:true});
+  }
+  function goHome(){
+    if(intro.hidden)return;
+    const target=home.querySelector('svg').getBoundingClientRect(), source=frame.getBoundingClientRect();
+    intro.classList.add('leaving');
+    if(!reduce.matches&&frame.animate){
+      const t='translate('+(target.left-source.left)+'px,'+(target.top-source.top)+'px) scale('+(target.width/source.width)+')';
+      transition=frame.animate([{transform:'none'},{transform:t}],{duration:660,easing:'cubic-bezier(.57,.03,.17,1)',fill:'forwards'});
+    }
+    ending=setTimeout(finish,720);
+  }
+  function play(manual){
+    if(!intro.hidden)return;
+    lastActive=manual?document.activeElement:null;
+    app.inert=true;
+    document.documentElement.classList.add('in-film');
+    intro.classList.toggle('still',reduce.matches);
+    intro.hidden=false;
+    if(manual)skip.focus({preventScroll:true});
+    timer=setTimeout(goHome,reduce.matches?1800:3940);
+    if(!reduce.matches&&window.startMist){
+      try{cleanup=startMist(document.getElementById('mist'))}catch(err){console.warn('Using soft light backdrop',err)}
+    }
+    try{sessionStorage.setItem('clarity-preview:seen','1')}catch{}
+  }
+  document.querySelectorAll('[data-replay]').forEach(el=>el.addEventListener('click',()=>play(true)));
+  intro.addEventListener('click',finish);
+  document.addEventListener('keydown',e=>{
+    if(intro.hidden)return;
+    if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();finish()}
+    else if(e.key==='Tab'){e.preventDefault();skip.focus()}
+  });
+  let seen=false;
+  try{seen=sessionStorage.getItem('clarity-preview:seen')==='1'}catch{}
+  const auto=new URLSearchParams(location.search).get('intro') ?? '0';
+  if((!seen&&auto!=='0'&&!reduce.matches)||auto==='1') play(false);
+})();
+
+</script>
+  <script>
+// Clarity · 元素底表。数值按序号核对，按教学需要筛选展示。
+// 中文名称依据中国化学会 https://www.chemsoc.org.cn/a2613.html
+// 相对原子质量取 CIAAW 2024 简表中心值，题目给出数值时以题设为准。
+// https://ciaaw.org/abridged-atomic-weights.htm
+// 无标准原子量者依 IUPAC 2022 表用 [质量数] 表示代表核素，不能作平均相对原子质量。
+// https://iupac.org/wp-content/uploads/2022/05/IUPAC_Periodic_Table-04May22.pdf
+// 分层电子数核对沪科技版《化学》必修一第 127 页表 4.6（1–20），其余按 NIST
+// 基态中性原子数据分层汇总至 U，未收录部分保留 null。Pd 基态最外已占层为第 4 层。
+// https://www.nist.gov/pml/atomic-reference-data-electronic-structure-calculations/atomic-reference-data-electronic-8
+// group 为 1–18 族序号。镧系、锕系独立成行。category 仅作版面分区，
+// transition 对应主表 d 区，超重元素按位置归类，不从类别推断其已测性质。
+(() => {
+  "use strict";
+
+  // Z、符号、中文名、英文名、周期、族、质量标注、分区、各层电子数
+  const rows = [
+    // 第 1 周期
+    [  1, "H", "氢", "Hydrogen", 1, 1, "1.0080", "nonmetal", [1]],
+    [  2, "He", "氦", "Helium", 1, 18, "4.0026", "noble", [2]],
+    // 第 2 周期
+    [  3, "Li", "锂", "Lithium", 2, 1, "6.94", "alkali", [2, 1]],
+    [  4, "Be", "铍", "Beryllium", 2, 2, "9.0122", "alkaline", [2, 2]],
+    [  5, "B", "硼", "Boron", 2, 13, "10.81", "metalloid", [2, 3]],
+    [  6, "C", "碳", "Carbon", 2, 14, "12.011", "nonmetal", [2, 4]],
+    [  7, "N", "氮", "Nitrogen", 2, 15, "14.007", "nonmetal", [2, 5]],
+    [  8, "O", "氧", "Oxygen", 2, 16, "15.999", "nonmetal", [2, 6]],
+    [  9, "F", "氟", "Fluorine", 2, 17, "18.998", "halogen", [2, 7]],
+    [ 10, "Ne", "氖", "Neon", 2, 18, "20.180", "noble", [2, 8]],
+    // 第 3 周期
+    [ 11, "Na", "钠", "Sodium", 3, 1, "22.990", "alkali", [2, 8, 1]],
+    [ 12, "Mg", "镁", "Magnesium", 3, 2, "24.305", "alkaline", [2, 8, 2]],
+    [ 13, "Al", "铝", "Aluminium", 3, 13, "26.982", "post", [2, 8, 3]],
+    [ 14, "Si", "硅", "Silicon", 3, 14, "28.085", "metalloid", [2, 8, 4]],
+    [ 15, "P", "磷", "Phosphorus", 3, 15, "30.974", "nonmetal", [2, 8, 5]],
+    [ 16, "S", "硫", "Sulfur", 3, 16, "32.06", "nonmetal", [2, 8, 6]],
+    [ 17, "Cl", "氯", "Chlorine", 3, 17, "35.45", "halogen", [2, 8, 7]],
+    [ 18, "Ar", "氩", "Argon", 3, 18, "39.95", "noble", [2, 8, 8]],
+    // 第 4 周期
+    [ 19, "K", "钾", "Potassium", 4, 1, "39.098", "alkali", [2, 8, 8, 1]],
+    [ 20, "Ca", "钙", "Calcium", 4, 2, "40.078", "alkaline", [2, 8, 8, 2]],
+    [ 21, "Sc", "钪", "Scandium", 4, 3, "44.956", "transition", [2, 8, 9, 2]],
+    [ 22, "Ti", "钛", "Titanium", 4, 4, "47.867", "transition", [2, 8, 10, 2]],
+    [ 23, "V", "钒", "Vanadium", 4, 5, "50.942", "transition", [2, 8, 11, 2]],
+    [ 24, "Cr", "铬", "Chromium", 4, 6, "51.996", "transition", [2, 8, 13, 1]],
+    [ 25, "Mn", "锰", "Manganese", 4, 7, "54.938", "transition", [2, 8, 13, 2]],
+    [ 26, "Fe", "铁", "Iron", 4, 8, "55.845", "transition", [2, 8, 14, 2]],
+    [ 27, "Co", "钴", "Cobalt", 4, 9, "58.933", "transition", [2, 8, 15, 2]],
+    [ 28, "Ni", "镍", "Nickel", 4, 10, "58.693", "transition", [2, 8, 16, 2]],
+    [ 29, "Cu", "铜", "Copper", 4, 11, "63.546", "transition", [2, 8, 18, 1]],
+    [ 30, "Zn", "锌", "Zinc", 4, 12, "65.38", "transition", [2, 8, 18, 2]],
+    [ 31, "Ga", "镓", "Gallium", 4, 13, "69.723", "post", [2, 8, 18, 3]],
+    [ 32, "Ge", "锗", "Germanium", 4, 14, "72.630", "metalloid", [2, 8, 18, 4]],
+    [ 33, "As", "砷", "Arsenic", 4, 15, "74.922", "metalloid", [2, 8, 18, 5]],
+    [ 34, "Se", "硒", "Selenium", 4, 16, "78.971", "nonmetal", [2, 8, 18, 6]],
+    [ 35, "Br", "溴", "Bromine", 4, 17, "79.904", "halogen", [2, 8, 18, 7]],
+    [ 36, "Kr", "氪", "Krypton", 4, 18, "83.798", "noble", [2, 8, 18, 8]],
+    // 第 5 周期
+    [ 37, "Rb", "铷", "Rubidium", 5, 1, "85.468", "alkali", [2, 8, 18, 8, 1]],
+    [ 38, "Sr", "锶", "Strontium", 5, 2, "87.62", "alkaline", [2, 8, 18, 8, 2]],
+    [ 39, "Y", "钇", "Yttrium", 5, 3, "88.906", "transition", [2, 8, 18, 9, 2]],
+    [ 40, "Zr", "锆", "Zirconium", 5, 4, "91.222", "transition", [2, 8, 18, 10, 2]],
+    [ 41, "Nb", "铌", "Niobium", 5, 5, "92.906", "transition", [2, 8, 18, 12, 1]],
+    [ 42, "Mo", "钼", "Molybdenum", 5, 6, "95.95", "transition", [2, 8, 18, 13, 1]],
+    [ 43, "Tc", "锝", "Technetium", 5, 7, "[97]", "transition", [2, 8, 18, 13, 2]],
+    [ 44, "Ru", "钌", "Ruthenium", 5, 8, "101.07", "transition", [2, 8, 18, 15, 1]],
+    [ 45, "Rh", "铑", "Rhodium", 5, 9, "102.91", "transition", [2, 8, 18, 16, 1]],
+    [ 46, "Pd", "钯", "Palladium", 5, 10, "106.42", "transition", [2, 8, 18, 18]],
+    [ 47, "Ag", "银", "Silver", 5, 11, "107.87", "transition", [2, 8, 18, 18, 1]],
+    [ 48, "Cd", "镉", "Cadmium", 5, 12, "112.41", "transition", [2, 8, 18, 18, 2]],
+    [ 49, "In", "铟", "Indium", 5, 13, "114.82", "post", [2, 8, 18, 18, 3]],
+    [ 50, "Sn", "锡", "Tin", 5, 14, "118.71", "post", [2, 8, 18, 18, 4]],
+    [ 51, "Sb", "锑", "Antimony", 5, 15, "121.76", "metalloid", [2, 8, 18, 18, 5]],
+    [ 52, "Te", "碲", "Tellurium", 5, 16, "127.60", "metalloid", [2, 8, 18, 18, 6]],
+    [ 53, "I", "碘", "Iodine", 5, 17, "126.90", "halogen", [2, 8, 18, 18, 7]],
+    [ 54, "Xe", "氙", "Xenon", 5, 18, "131.29", "noble", [2, 8, 18, 18, 8]],
+    // 第 6 周期
+    [ 55, "Cs", "铯", "Caesium", 6, 1, "132.91", "alkali", [2, 8, 18, 18, 8, 1]],
+    [ 56, "Ba", "钡", "Barium", 6, 2, "137.33", "alkaline", [2, 8, 18, 18, 8, 2]],
+    [ 57, "La", "镧", "Lanthanum", 6, null, "138.91", "lanthanide", [2, 8, 18, 18, 9, 2]],
+    [ 58, "Ce", "铈", "Cerium", 6, null, "140.12", "lanthanide", [2, 8, 18, 19, 9, 2]],
+    [ 59, "Pr", "镨", "Praseodymium", 6, null, "140.91", "lanthanide", [2, 8, 18, 21, 8, 2]],
+    [ 60, "Nd", "钕", "Neodymium", 6, null, "144.24", "lanthanide", [2, 8, 18, 22, 8, 2]],
+    [ 61, "Pm", "钷", "Promethium", 6, null, "[145]", "lanthanide", [2, 8, 18, 23, 8, 2]],
+    [ 62, "Sm", "钐", "Samarium", 6, null, "150.36", "lanthanide", [2, 8, 18, 24, 8, 2]],
+    [ 63, "Eu", "铕", "Europium", 6, null, "151.96", "lanthanide", [2, 8, 18, 25, 8, 2]],
+    [ 64, "Gd", "钆", "Gadolinium", 6, null, "157.25", "lanthanide", [2, 8, 18, 25, 9, 2]],
+    [ 65, "Tb", "铽", "Terbium", 6, null, "158.93", "lanthanide", [2, 8, 18, 27, 8, 2]],
+    [ 66, "Dy", "镝", "Dysprosium", 6, null, "162.50", "lanthanide", [2, 8, 18, 28, 8, 2]],
+    [ 67, "Ho", "钬", "Holmium", 6, null, "164.93", "lanthanide", [2, 8, 18, 29, 8, 2]],
+    [ 68, "Er", "铒", "Erbium", 6, null, "167.26", "lanthanide", [2, 8, 18, 30, 8, 2]],
+    [ 69, "Tm", "铥", "Thulium", 6, null, "168.93", "lanthanide", [2, 8, 18, 31, 8, 2]],
+    [ 70, "Yb", "镱", "Ytterbium", 6, null, "173.05", "lanthanide", [2, 8, 18, 32, 8, 2]],
+    [ 71, "Lu", "镥", "Lutetium", 6, null, "174.97", "lanthanide", [2, 8, 18, 32, 9, 2]],
+    [ 72, "Hf", "铪", "Hafnium", 6, 4, "178.49", "transition", [2, 8, 18, 32, 10, 2]],
+    [ 73, "Ta", "钽", "Tantalum", 6, 5, "180.95", "transition", [2, 8, 18, 32, 11, 2]],
+    [ 74, "W", "钨", "Tungsten", 6, 6, "183.84", "transition", [2, 8, 18, 32, 12, 2]],
+    [ 75, "Re", "铼", "Rhenium", 6, 7, "186.21", "transition", [2, 8, 18, 32, 13, 2]],
+    [ 76, "Os", "锇", "Osmium", 6, 8, "190.23", "transition", [2, 8, 18, 32, 14, 2]],
+    [ 77, "Ir", "铱", "Iridium", 6, 9, "192.22", "transition", [2, 8, 18, 32, 15, 2]],
+    [ 78, "Pt", "铂", "Platinum", 6, 10, "195.08", "transition", [2, 8, 18, 32, 17, 1]],
+    [ 79, "Au", "金", "Gold", 6, 11, "196.97", "transition", [2, 8, 18, 32, 18, 1]],
+    [ 80, "Hg", "汞", "Mercury", 6, 12, "200.59", "transition", [2, 8, 18, 32, 18, 2]],
+    [ 81, "Tl", "铊", "Thallium", 6, 13, "204.38", "post", [2, 8, 18, 32, 18, 3]],
+    [ 82, "Pb", "铅", "Lead", 6, 14, "207.2", "post", [2, 8, 18, 32, 18, 4]],
+    [ 83, "Bi", "铋", "Bismuth", 6, 15, "208.98", "post", [2, 8, 18, 32, 18, 5]],
+    [ 84, "Po", "钋", "Polonium", 6, 16, "[209]", "post", [2, 8, 18, 32, 18, 6]],
+    [ 85, "At", "砹", "Astatine", 6, 17, "[210]", "halogen", [2, 8, 18, 32, 18, 7]],
+    [ 86, "Rn", "氡", "Radon", 6, 18, "[222]", "noble", [2, 8, 18, 32, 18, 8]],
+    // 第 7 周期
+    [ 87, "Fr", "钫", "Francium", 7, 1, "[223]", "alkali", [2, 8, 18, 32, 18, 8, 1]],
+    [ 88, "Ra", "镭", "Radium", 7, 2, "[226]", "alkaline", [2, 8, 18, 32, 18, 8, 2]],
+    [ 89, "Ac", "锕", "Actinium", 7, null, "[227]", "actinide", [2, 8, 18, 32, 18, 9, 2]],
+    [ 90, "Th", "钍", "Thorium", 7, null, "232.04", "actinide", [2, 8, 18, 32, 18, 10, 2]],
+    [ 91, "Pa", "镤", "Protactinium", 7, null, "231.04", "actinide", [2, 8, 18, 32, 20, 9, 2]],
+    [ 92, "U", "铀", "Uranium", 7, null, "238.03", "actinide", [2, 8, 18, 32, 21, 9, 2]],
+    [ 93, "Np", "镎", "Neptunium", 7, null, "[237]", "actinide", null],
+    [ 94, "Pu", "钚", "Plutonium", 7, null, "[244]", "actinide", null],
+    [ 95, "Am", "镅", "Americium", 7, null, "[243]", "actinide", null],
+    [ 96, "Cm", "锔", "Curium", 7, null, "[247]", "actinide", null],
+    [ 97, "Bk", "锫", "Berkelium", 7, null, "[247]", "actinide", null],
+    [ 98, "Cf", "锎", "Californium", 7, null, "[251]", "actinide", null],
+    [ 99, "Es", "锿", "Einsteinium", 7, null, "[252]", "actinide", null],
+    [100, "Fm", "镄", "Fermium", 7, null, "[257]", "actinide", null],
+    [101, "Md", "钔", "Mendelevium", 7, null, "[258]", "actinide", null],
+    [102, "No", "锘", "Nobelium", 7, null, "[259]", "actinide", null],
+    [103, "Lr", "铹", "Lawrencium", 7, null, "[262]", "actinide", null],
+    [104, "Rf", "𬬻", "Rutherfordium", 7, 4, "[267]", "transition", null],
+    [105, "Db", "𬭊", "Dubnium", 7, 5, "[268]", "transition", null],
+    [106, "Sg", "𬭳", "Seaborgium", 7, 6, "[269]", "transition", null],
+    [107, "Bh", "𬭛", "Bohrium", 7, 7, "[270]", "transition", null],
+    [108, "Hs", "𬭶", "Hassium", 7, 8, "[269]", "transition", null],
+    [109, "Mt", "鿏", "Meitnerium", 7, 9, "[277]", "transition", null],
+    [110, "Ds", "𫟼", "Darmstadtium", 7, 10, "[281]", "transition", null],
+    [111, "Rg", "𬬭", "Roentgenium", 7, 11, "[282]", "transition", null],
+    [112, "Cn", "鿔", "Copernicium", 7, 12, "[285]", "transition", null],
+    [113, "Nh", "鿭", "Nihonium", 7, 13, "[286]", "post", null],
+    [114, "Fl", "𫓧", "Flerovium", 7, 14, "[290]", "post", null],
+    [115, "Mc", "镆", "Moscovium", 7, 15, "[290]", "post", null],
+    [116, "Lv", "𫟷", "Livermorium", 7, 16, "[293]", "post", null],
+    [117, "Ts", "鿬", "Tennessine", 7, 17, "[294]", "halogen", null],
+    [118, "Og", "鿫", "Oganesson", 7, 18, "[294]", "noble", null],
+  ];
+
+  window.ELEMENTS = rows.map(([z, symbol, name, en, period, group, mass, category, shells]) => ({
+    z, symbol, name, en, period, group, mass, category, shells
+  }));
+
+  // 仅在字库缺失时作为替代文本。检索与标准答案始终使用 name。
+  window.RARE_NAMES = {
+    104: "lú", 105: "dù", 106: "xǐ", 107: "bō", 108: "hēi",
+    109: "mài", 110: "dá", 111: "lún", 112: "gē", 113: "nǐ",
+    114: "fū", 115: "mò", 116: "lì", 117: "tián", 118: "ào"
+  };
+})();
+
+</script>
+  <script>
+// 仅在点开知识卡后出现的教材知识与关联元素。主表提示另见 substances.js。
+window.LESSONS = {
+  H: {
+    fact: "氕、氘、氚的原子核中都只有 1 个质子，中子数依次为 0、1、2，三者互为同位素。",
+    source: "必修一 §4.2",
+    related: ["He","C"]
+  },
+  He: {
+    fact: "氦原子只有一个电子层，这一层有 2 个电子，已排满。氦属于稀有气体元素。",
+    source: "必修一 §4.3",
+    related: ["Ne","Ar","Mg"]
+  },
+  Li: {
+    fact: "锂、钠、钾都是碱金属，原子的最外层都有 1 个电子。从锂到钾，金属性逐渐增强。",
+    source: "必修一 §4.1",
+    related: ["Na","K"]
+  },
+  Be: {
+    fact: "铍的原子序数为 4。铍原子的第一层有 2 个电子，第二层也有 2 个电子。",
+    source: "必修一 §4.3",
+    related: ["Mg","Ca"]
+  },
+  B: {
+    fact: "硼原子有两个电子层，最外层有 3 个电子。硼和铝同主族，硼位于铝的正上方。",
+    source: "必修一 §4.1、§4.3",
+    related: ["C","Al"]
+  },
+  C: {
+    fact: "碳原子的核电荷数为 6。画结构示意图时，圆圈内写 +6，两条弧线上依次标 2、4。",
+    source: "必修一 §4.3",
+    related: ["Si","N"]
+  },
+  N: {
+    fact: "一氧化氮是无色气体，在空气中易被氧气氧化，生成红棕色的二氧化氮。",
+    source: "必修一 §3.2",
+    related: ["O","P","Cu"]
+  },
+  O: {
+    fact: "氧原子最外层有 6 个电子，得到 2 个电子形成氧离子 O²⁻，核内仍有 8 个质子。",
+    source: "必修一 §4.3",
+    related: ["Ne","Mg","S"]
+  },
+  F: {
+    fact: "氟原子最外层有 7 个电子。形成 F⁻ 时，最外层增至 8 个电子，核电荷数仍为 9。",
+    source: "必修一 §4.3",
+    related: ["Cl","Ne","O"]
+  },
+  Ne: {
+    fact: "氖原子有两个电子层，最外层有 8 个电子，具有稳定结构。氖位于第二周期末。",
+    source: "必修一 §4.3",
+    related: ["Na","F","Ar"]
+  },
+  Na: {
+    fact: "钠原子失去最外层的 1 个电子，形成 Na⁺。钠与水反应时作还原剂。",
+    source: "必修二 §5.1",
+    related: ["Li","K","Ne"]
+  },
+  Mg: {
+    fact: "镁原子有三个电子层，最外层有 2 个电子。形成 Mg²⁺ 后，核外只剩两个电子层。",
+    source: "必修一 §4.3",
+    related: ["Be","Ca","Ne"]
+  },
+  Al: {
+    fact: "氢氧化铝能与强酸反应，也能与强碱反应。它既表现出碱性，又表现出酸性。",
+    source: "必修一 §4.1",
+    related: ["Mg","Si","Na"]
+  },
+  Si: {
+    fact: "硅与碳同主族，原子的最外层都有 4 个电子。硅原子比碳原子多一个电子层。",
+    source: "必修一 §4.1、§4.3",
+    related: ["C","P","Al"]
+  },
+  P: {
+    fact: "磷和硫同在第三周期。比较二者最高价氧化物对应水化物的酸性，硫酸强于磷酸。",
+    source: "必修一 §4.1",
+    related: ["N","Si","S"]
+  },
+  S: {
+    fact: "二氧化硫中硫为 +4 价，处于硫的常见中间价态。二氧化硫既有还原性，也有氧化性。",
+    source: "必修一 §3.1",
+    related: ["O","P","Cl"]
+  },
+  Cl: {
+    fact: "氯气能分别氧化溴离子和碘离子，溴又能氧化碘离子。三种单质的氧化性由强到弱为 Cl₂、Br₂、I₂。",
+    source: "必修一 §2.1、§2.3",
+    related: ["F","Br","I"]
+  },
+  Ar: {
+    fact: "氩是第三周期的稀有气体元素。氩原子有 18 个核外电子，与氯离子的核外电子排布相同。",
+    source: "必修一 §4.3",
+    related: ["Cl","Ne","K"]
+  },
+  K: {
+    fact: "钾位于第四周期的起点。钾原子有四个电子层，最外层只有 1 个电子。",
+    source: "必修一 §4.3",
+    related: ["Na","Li","Ar"]
+  },
+  Ca: {
+    fact: "钙原子有 20 个核外电子，最外层有 2 个电子。形成 Ca²⁺ 后，核外有 18 个电子。",
+    source: "必修一 §4.3",
+    related: ["K","Mg","Ar"]
+  },
+  Fe: {
+    fact: "Fe³⁺ 遇硫氰化钾溶液显血红色。利用这一现象可检验亚铁盐溶液中是否含有 Fe³⁺。",
+    source: "必修二 §5.2",
+    related: ["Cu","Zn"]
+  },
+  Cu: {
+    fact: "铜与硝酸反应时，氮元素的化合价由 +5 降低。产物 NO 中氮为 +2 价，NO₂ 中氮为 +4 价。",
+    source: "必修一 §3.2",
+    related: ["N","Fe","Zn"]
+  },
+  Zn: {
+    fact: "以稀硫酸为电解质溶液的铜锌原电池中，锌片是负极，锌失去电子形成 Zn²⁺。",
+    source: "必修二 §5.3",
+    related: ["Cu","Fe"]
+  },
+  Br: {
+    fact: "氯气可将溴离子氧化成溴，溴可以将碘离子氧化成碘。",
+    source: "必修一 §2.3",
+    related: ["Cl","I","Hg"]
+  },
+  Ag: {
+    fact: "氯化银、溴化银、碘化银的沉淀依次呈白色、浅黄色、黄色，均难溶于稀硝酸。",
+    source: "必修一 §2.3",
+    related: ["Cl","Br","I"]
+  },
+  I: {
+    fact: "碘单质受热易升华。碘离子不能直接使淀粉溶液变蓝。",
+    source: "必修一 §2.3",
+    related: ["Br","Cl","Ag"]
+  },
+  Ba: {
+    fact: "钡离子和硫酸根离子在溶液中结合，生成白色的硫酸钡沉淀。硫酸钡难溶于稀盐酸。",
+    source: "必修一 §3.1",
+    related: ["S","Ca","C"]
+  },
+  Hg: {
+    fact: "常温常压下，汞和溴都呈液态。汞是金属单质，溴是非金属单质。",
+    source: "必修一 §2.3、必修二 §5.1",
+    related: ["Br","Ag"]
+  }
+};
+
+</script>
+  <script>
+// 元素符号 → 示例核素的质量数 A，首项为默认示例。中子数 N = A − Z。
+// 沪科技版《化学》必修第一册 4.2「原子结构」第 122–125 页的正文、例题与练习
+// 涉及 H、C、O、Ne、Cl、Fe、U 的同位素。这里只选教学示例，未列出全部核素。
+// https://r3-ndr.ykt.cbern.com.cn/edu_product/esp/assets_document/1982834a-3522-49d2-91b4-367ba2d9e5d0.pkg/pdf.pdf#page=128
+// 默认示例优先选天然丰度高的核素。铅的同位素丰度随样品变化，采用 NIST 的代表值。
+// https://ciaaw.org/isotopic-abundances.htm
+// https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?ascii=html&ele=&isotype=some
+// 无标准原子量的元素沿用 elements.js 所据 IUPAC 2022 表中方括号内的质量数。
+// https://iupac.org/wp-content/uploads/2022/05/IUPAC_Periodic_Table-04May22.pdf
+window.NUCLIDES = {
+  H: [1, 2, 3], He: [4],
+  Li: [7], Be: [9], B: [11], C: [12, 13, 14], N: [14], O: [16, 17, 18], F: [19], Ne: [20, 22],
+  Na: [23], Mg: [24], Al: [27], Si: [28], P: [31], S: [32], Cl: [35, 37], Ar: [40],
+  K: [39], Ca: [40], Sc: [45], Ti: [48], V: [51], Cr: [52],
+  Mn: [55], Fe: [56, 54, 57, 58], Co: [59], Ni: [58], Cu: [63], Zn: [64],
+  Ga: [69], Ge: [74], As: [75], Se: [80], Br: [79], Kr: [84],
+  Rb: [85], Sr: [88], Y: [89], Zr: [90], Nb: [93], Mo: [98],
+  Tc: [97], Ru: [102], Rh: [103], Pd: [106], Ag: [107], Cd: [114],
+  In: [115], Sn: [120], Sb: [121], Te: [130], I: [127], Xe: [132],
+  Cs: [133], Ba: [138], La: [139], Ce: [140], Pr: [141], Nd: [142], Pm: [145], Sm: [152],
+  Eu: [153], Gd: [158], Tb: [159], Dy: [164], Ho: [165], Er: [166], Tm: [169], Yb: [174],
+  Lu: [175], Hf: [180], Ta: [181], W: [184], Re: [187], Os: [192], Ir: [193], Pt: [195],
+  Au: [197], Hg: [202], Tl: [205], Pb: [208], Bi: [209], Po: [209], At: [210], Rn: [222],
+  Fr: [223], Ra: [226], Ac: [227], Th: [232], Pa: [231], U: [238, 234, 235], Np: [237], Pu: [244],
+  Am: [243], Cm: [247], Bk: [247], Cf: [251], Es: [252], Fm: [257], Md: [258], No: [259],
+  Lr: [262], Rf: [267], Db: [268], Sg: [269], Bh: [270], Hs: [269], Mt: [277], Ds: [281],
+  Rg: [282], Cn: [285], Nh: [286], Fl: [290], Mc: [290], Lv: [293], Ts: [294], Og: [294]
+};
+
+</script>
+  <script>
+// 一行只提示一个相关知识点。资料库与正文分开标注，保留比较范围。
+// 沪科技版《化学》必修第二册第 3 页「资料库 · 金属之最」及同页正文。
+// https://www.yeyulingfeng.com/wendang/91707457.html
+// 常温下汞的物态另核 https://periodic-table.rsc.org/element/80/mercury
+window.METAL_RECORDS = {
+  Li: '锂是密度最小的金属。',
+  Al: '在地壳所含的金属元素中，铝的含量最高。',
+  Ca: '人体内含量最多的金属元素是钙。',
+  Cr: '铬的硬度在金属中最大。',
+  W:  '在所有金属中，钨的熔点最高。',
+  Hg: '汞的熔点在金属中最低，常温常压下呈液态。'
+};
+// 「元素」与「单质」是不同的陈述对象。地壳和人体中的含量归入上面的资料库。
+// 沪科技版《化学》必修第一册 §2.3 表 2.1、§3.1 硫、§3.2 固氮及铜与硝酸的反应，
+// §4.1 图 4.6、4.7、4.9 和表 4.4。必修第二册 §5.1 的金属性质。
+// https://www.yeyulingfeng.com/wendang/91707187.html
+window.SUBSTANCES = {
+  H:  { formula: 'H₂',  fact: '氢气是常用的还原剂。', source: '必修一 第 54 页' },
+  Li: { formula: 'Li',  fact: '锂与水的反应比钠缓和。', source: '必修一 §4.1' },
+  C:  { formula: 'C',   fact: '碳可用作还原剂。', source: '必修一 第 54 页' },
+  N:  { formula: 'N₂',  fact: '放电或高温下，氮气和氧气化合生成一氧化氮。', source: '必修一 §3.2' },
+  O:  { formula: 'O₂',  fact: '氧气是常用的氧化剂。', source: '必修一 第 54 页' },
+  F:  { formula: 'F₂',  fact: '氟气在冷暗处就能与氢气剧烈反应。', source: '必修一 §4.1' },
+  Na: { formula: 'Na',  fact: '钠与冷水剧烈反应，生成氢氧化钠和氢气。', source: '必修二 第 6 页' },
+  Mg: { formula: 'Mg',  fact: '镁与冷水反应缓慢，与盐酸反应比铝剧烈。', source: '必修一 §4.1' },
+  Al: { formula: 'Al',  fact: '铝在空气中形成的致密氧化膜能保护内部金属。', source: '必修二 第 6 页' },
+  S:  { formula: 'S',   fact: '硫黄是黄色或淡黄色固体，不溶于水。', source: '必修一 §3.1' },
+  Cl: { formula: 'Cl₂', fact: '氯气呈黄绿色，能将 Br⁻ 氧化成 Br₂。', source: '必修一 §2.3' },
+  K:  { formula: 'K',   fact: '钾与水的反应比钠更剧烈。', source: '必修一 §4.1' },
+  Fe: { formula: 'Fe',  fact: '高温下，铁与水蒸气反应生成四氧化三铁和氢气。', source: '必修二 第 6 页' },
+  Cu: { formula: 'Cu',  fact: '铜与稀硝酸反应放出 NO，与浓硝酸反应放出 NO₂。', source: '必修一 §3.2' },
+  Br: { formula: 'Br₂', fact: '常温常压下，溴是深棕红色液体，容易挥发。', source: '必修一 §2.3' },
+  Ag: { formula: 'Ag',  fact: '银的导电性和导热性都居金属首位。', source: '必修二 第 3 页' },
+  I:  { formula: 'I₂',  fact: '常温常压下，碘是紫黑色固体，能使淀粉溶液变蓝。', source: '必修一 §2.3' }
+};
+
+</script>
+  <script>
+// 教材章节与补充资料链接见“教材与标注说明”。
+(() => {
+  const compare=(label,choices)=>`
+    <div class="comparison">
+      <div class="examples" role="group" aria-label="${label}">
+        ${Object.entries(choices).map(([key,name])=>`<button data-example="${key}" aria-controls="example-result">${name}</button>`).join('')}
+      </div>
+      <div id="example-result" aria-live="polite"></div>
+    </div>`;
+
+  function configuration(symbol,d,s,explanation){
+    // 等能轨道先单占，再配对。只画 [Ar] 之外的两个能级。
+    function level(name,count,boxes){
+      const arrows=Array.from({length:boxes},(_,i)=>i<count-boxes?'↑↓':i<count?'↑':'');
+      return `<div class="level" role="img" aria-label="${name} 能级，${count} 个电子，${arrows.filter(x=>x==='↑').length} 个未成对电子">
+        <div>${arrows.map(pair=>`<span>${pair}</span>`).join('')}</div>${name}</div>`;
+    }
+    return `<div class="formula">${symbol}　[Ar] 3d<sup>${d}</sup> 4s<sup>${s}</sup></div>
+      <div class="orbitals">${level('3d',d,5)}${level('4s',s,1)}</div>
+      <p>${explanation}</p>`;
+  }
+
+  window.TOPICS={
+    alkali:{
+      label:'共同性质',source:'必修一 §4.1、§4.3 · 必修二 §5.1',
+      content:`<h3>锂、钠、钾为什么性质相似？</h3>
+        <p>第 1 族中除氢以外的元素是碱金属。它们的原子最外层都只有 <strong>1 个电子</strong>，在反应中容易失去这个电子，形成带一个单位正电荷的阳离子。</p>
+        <div class="comparison">
+          <table><thead><tr><th>原子</th><th>各层电子数</th><th>失去 1 个电子后</th></tr></thead>
+          <tbody><tr><td>Li</td><td>2、<strong>1</strong></td><td>Li⁺</td></tr>
+          <tr><td>Na</td><td>2、8、<strong>1</strong></td><td>Na⁺</td></tr>
+          <tr><td>K</td><td>2、8、8、<strong>1</strong></td><td>K⁺</td></tr></tbody></table>
+        </div>
+        <h4>单质有哪些共性？</h4>
+        <p>锂、钠、钾都是质地较软、熔点较低的金属。它们都有较强的还原性，能与氧气反应，也能与水反应生成相应的氢氧化物和氢气。</p>
+        <div class="formula">2Na + 2H₂O → 2NaOH + H₂↑</div>
+        <p>“浮、熔、游、响、红”中的“红”来自酚酞。生成的氢氧化钠使溶液呈碱性，滴有酚酞的溶液就变红了。</p>
+        <h4>同一族里，什么在变？</h4>
+        <p>从锂到钠再到钾，电子层数增加，原子半径增大，最外层电子更容易失去。金属性逐渐增强，与水的反应也越来越剧烈。</p>`
+    },
+    halogen:{
+      label:'氧化性与置换',source:'必修一 §2.1、§2.3、§4.1',
+      content:`<h3>氯气为什么能从溴化物中置换出溴？</h3>
+        <p>氟、氯、溴、碘都在第 17 族，原子最外层有 <strong>7 个电子</strong>。它们的单质具有氧化性，每个分子得到两个电子后形成两个卤素阴离子。</p>
+        <h4>常温常压下的三种单质</h4>
+        <div class="substances">
+          <div><b>Cl₂</b>黄绿色气体</div><div><b>Br₂</b>深棕红色液体</div><div><b>I₂</b>紫黑色固体</div>
+        </div>
+        <p>单质的氧化性由强到弱为 <strong>F₂ ＞ Cl₂ ＞ Br₂ ＞ I₂</strong>。对应的离子中，I⁻ 比 Br⁻ 更容易失去电子，Br⁻ 又比 Cl⁻ 更容易失去电子。</p>
+        <h4>比较水溶液中的置换反应</h4>
+        ${compare('选择反应物',{chlorine:'Cl₂ 和 Br⁻',bromine:'Br₂ 和 I⁻',reverse:'I₂ 和 Br⁻'})}
+        <h4>怎么确认碘的生成？</h4>
+        <p>碘单质能使淀粉溶液变蓝，碘离子没有这个性质。氟气与水剧烈反应，不能用上面的水溶液反应直接比较。</p>`,
+      initial:'chlorine',
+      examples:{
+        chlorine:'<div class="formula">Cl₂ + 2Br⁻ → 2Cl⁻ + Br₂</div><p>Cl₂ 的氧化性强于 Br₂。Cl₂ 得到电子，被还原为 Cl⁻，Br⁻ 失去电子，被氧化为 Br₂。</p>',
+        bromine:'<div class="formula">Br₂ + 2I⁻ → 2Br⁻ + I₂</div><p>Br₂ 的氧化性强于 I₂，能将 I⁻ 氧化成 I₂。氧化性更强的 Cl₂ 同样能置换出碘。</p>',
+        reverse:'<div class="formula">不能置换出 Br₂</div><p>I₂ 的氧化性比 Br₂ 弱。在通常的水溶液条件下，I₂ 不能将 Br⁻ 氧化成 Br₂。</p>'
+      }
+    },
+    transition:{
+      label:'核外电子排布',source:'选必 2 §1.2 · 第 12～16 页',
+      content:`<h3>3d 的第六个电子排在哪里？</h3>
+        <p>比较第四周期的基态原子。用 <strong>[Ar]</strong> 代表与氩原子相同的 18 个内层电子，接着看 3d 和 4s 两个能级。</p>
+        ${compare('选择基态原子',{Cr:'Cr 铬',Mn:'Mn 锰',Fe:'Fe 铁',Cu:'Cu 铜'})}
+        <h4>怎样读轨道表示式？</h4>
+        <p>每格代表一个轨道，每支箭头代表一个电子，箭头方向表示自旋状态。3d 有 5 个轨道，最多容纳 10 个电子。4s 只有 1 个轨道，最多容纳 2 个电子。</p>
+        <h4>为什么先单占，再配对？</h4>
+        <p>根据洪特规则，在能量相同的轨道中，电子优先以相同的自旋状态分别占据不同轨道。根据泡利不相容原理，同一轨道最多容纳两个电子，且自旋状态相反。</p>
+        <p>对照铬和铜的基态排布，它们的 4s 都只有 1 个电子，3d 分别达到半满和全满。</p>`,
+      initial:'Fe',
+      examples:{
+        Cr:configuration('Cr',5,1,'铬的 3d 半满，4s 有 1 个电子。两个能级合计有 6 个未成对电子。'),
+        Mn:configuration('Mn',5,2,'锰的 5 个 3d 电子各占一个轨道，4s 的两个电子已经配对。'),
+        Fe:configuration('Fe',6,2,'铁比锰多 1 个电子。第六个 3d 电子与先前的一个电子配对，留下 4 个未成对电子。'),
+        Cu:configuration('Cu',10,1,'铜的 3d 全满，5 个轨道中的电子都已配对。唯一未成对的电子位于 4s 轨道。')
+      }
+    },
+    metalloid:{
+      label:'半导体性质',source:'选必 2 §1.3 · 材料应用拓展',
+      content:`<h3>为什么芯片常用硅？</h3>
+        <p>在金属与非金属的分界线附近，可以找到硅（Si）和锗（Ge）。晶体硅和晶体锗都是典型的<strong>半导体</strong>。</p>
+        <div class="comparison">
+          <div class="substances"><div>绝缘体<b>玻璃</b></div><div>半导体<b>硅、锗</b></div><div>导体<b>铜</b></div></div>
+          <div class="conductivity">常温下，典型材料的导电能力由弱到强 →</div>
+        </div>
+        <h4>导电能力可以调节</h4>
+        <p>在高纯度的硅中掺入微量的磷或硼，就能改变它的导电能力。这个过程叫作<strong>掺杂</strong>。</p>
+        <p>利用这种可调性，可以在同一块硅片上制成许多晶体管。晶体管像微小的开关，能控制电流的通断。</p>
+        <h4>回到元素周期表</h4>
+        <p>在第 14 族找到硅，再向下一格就是锗。类金属是元素的分类，半导体描述材料的导电性质。判断具体材料时，还要看它的组成和结构。</p>`
+    }
+  };
+})();
+
+</script>
+  <script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const $$ = selector => Array.from(document.querySelectorAll(selector));
+const elBySymbol = Object.fromEntries(ELEMENTS.map(e=>[e.symbol,e]));
+const glyphs = {
+  search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
+  play:'<path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h5"/><path d="M10.5 9v6l5-3z" fill="currentColor" stroke-width=".9"/>',
+  expand:'<path d="M4 9V4h5M15 4h5v5M4 15v5h5M20 15v5h-5"/>',
+  collapse:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  sliders:'<path d="M3 7h10m4 0h4M3 17h4m4 0h10"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  right:'<path d="m9 6 6 6-6 6"/>',
+  left:'<path d="m15 6-6 6 6 6"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>',
+  book:'<path d="M12 6c-2-1-5-2-10-1v14c4-1 7 0 10 1 3-1 6-2 10-1V5c-5-1-8 0-10 1v14"/>',
+  pointer:'<path d="M3 3l6.2 17 2.4-6.2 6.1 6.2 2.3-2.3-6.1-6.1L20 9z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.3"/>',
+};
+const icon=key=>'<svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+glyphs[key]+'</svg>';
+$$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+const categories = {alkali:'碱金属',alkaline:'碱土金属',transition:'过渡金属',post:'其他金属',metalloid:'类金属',nonmetal:'其他非金属',halogen:'卤素',noble:'稀有气体',lanthanide:'镧系',actinide:'锕系'};
+const hanNum='〇一二三四五六七';
+const legacy=['','ⅠA','ⅡA','ⅢB','ⅣB','ⅤB','ⅥB','ⅦB','Ⅷ','Ⅷ','Ⅷ','ⅠB','ⅡB','ⅢA','ⅣA','ⅤA','ⅥA','ⅦA','0'];
+let active=ELEMENTS[16],pinned=active,filter=null,oldGroups=false;
+const series = {lanthanide:[57,71,7],actinide:[89,103,8]};
+const expanded = new Set();
+const sheet=$('#sheet'),preview=$('#preview'),periodic=$('#periodic'),query=$('#query');
+const zEl=z=>ELEMENTS[z-1];
+const byZ = new Map();
+const groupName=e=> !e.group?categories[e.category]:(oldGroups?legacy[e.group]+' 族':'第 '+e.group+' 族');
+const periodName=e=>'第'+hanNum[e.period]+'周期';
+const massLabel=e=>String(e.mass).startsWith('[')?'代表核素质量数':'相对原子质量';
+const readStorage=(key,def)=>{try{return JSON.parse(localStorage.getItem('clarity-preview:'+key))??def}catch{return def}};
+const persist=(key,val)=>{try{localStorage.setItem('clarity-preview:'+key,JSON.stringify(val))}catch{}};
+const rareMiss=new Set();
+function testGlyphs(){
+  // Compare rendered glyphs with LastResort. Keep the canonical name in each accessible label.
+  const c=document.createElement('canvas');c.width=c.height=48;
+  const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return;
+  ctx.font='34px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Songti SC",sans-serif';
+  function glyph(t){
+    ctx.clearRect(0,0,48,48);ctx.fillText(t,2,37);
+    return c.toDataURL();
+  }
+  const missing=[glyph('\u{2FFFF}'),glyph('\u{10FFFF}'),glyph('\u0378')];
+  for(const e of ELEMENTS.slice(103))if(missing.includes(glyph(e.name)))rareMiss.add(e.z);
+}
+testGlyphs();
+function cn(e){
+  return rareMiss.has(e.z)&&window.RARE_NAMES?.[e.z]?'<span class="roman">'+RARE_NAMES[e.z]+'</span>':e.name;
+}
+function atomSVG(z,layers){
+  const width=82+layers.length*38;
+  const arc=layers.map((num,i)=>{
+    const r=52+38*i,h=39+7*i;
+    const pt=dy=>(34+Math.sqrt(r*r-dy*dy)).toFixed(2)+' '+(68+dy);
+    const curve=' A '+r+' '+r+' 0 0 1 ';
+    return '<path d="M '+pt(-h)+curve+pt(-14)+' M '+pt(14)+curve+pt(h)+'"/><text x="'+(34+r)+'" y="76">'+num+'</text>';
+  }).join('');
+  return '<svg class="diagram" role="img" aria-label="结构示意图，核内加'+z+'，各层电子数'+layers.join('、')+'" viewBox="0 0 '+width+' 136"><circle cx="34" cy="68" r="25"/><text x="34" y="76">+'+z+'</text>'+arc+'</svg>';
+}
+function buildTable(){
+  $('#topic-links').innerHTML=Object.entries(TOPICS).map(([key,topic])=>
+    '<button class="topic-link '+key+'" data-topic="'+key+'" aria-haspopup="dialog" aria-controls="topic">'+
+    '<i></i><b>'+categories[key]+'</b><span>'+topic.label+'</span>'+icon('right')+'</button>').join('');
+  $('#other-keys').innerHTML=Object.entries(categories).filter(([key])=>!TOPICS[key]).map(([k,label])=>'<button class="legend-key '+k+'" '+
+    (series[k]?'data-series="'+k+'" aria-expanded="false" aria-controls="row-'+k+'"':'data-category="'+k+'" aria-pressed="false"')+'><i></i>'+label+(series[k]?icon('down'):'')+'</button>').join('');
+  let layout='<div class="corner" aria-label="周期与族"><span>族</span><span>周期</span></div>';
+  for(let i=1;i<=18;i++)layout+='<button class="axis col-label" data-group="'+i+'" style="grid-column:'+(i+1)+';grid-row:1"></button>';
+  for(let i=1;i<=7;i++)layout+='<button class="axis row-label" data-period="'+i+'" title="第'+hanNum[i]+'周期" style="grid-column:1;grid-row:'+(i+1)+'">'+i+'</button>';
+  for(const [cat,[start,end,line]] of Object.entries(series)){
+    const label=start+'–'+end+' '+categories[cat];
+    layout+='<button class="series '+cat+'" data-series="'+cat+'" aria-label="'+label+'" title="展开'+categories[cat]+'" aria-controls="row-'+cat+'" aria-expanded="false" style="grid-column:4;grid-row:'+line+'"><b>'+start+'–'+end+'</b><span>'+categories[cat]+icon('down')+'</span></button>';
+  }
+  function cell(e,col,row){
+    return '<button class="element '+e.category+'" style="grid-column:'+col+';grid-row:'+row+'" data-z="'+e.z+'" aria-label="'+e.z+' '+e.name+' '+e.symbol+'" tabindex="'+(e.z===17?0:-1)+'"><sup>'+e.z+'</sup><b>'+e.symbol+'</b><span class="cn">'+cn(e)+'</span><span class="mass">'+e.mass+'</span></button>';
+  }
+  for(const e of ELEMENTS)if(e.group)layout+=cell(e,e.group+1,e.period+1);
+  for(const [cat,[start,end]] of Object.entries(series)){
+    layout+='<div class="series-row" role="group" aria-label="'+categories[cat]+'" id="row-'+cat+'" hidden>'+
+      '<button class="series-title '+cat+'" data-series="'+cat+'" aria-expanded="false" aria-label="收起'+categories[cat]+'"><i></i>'+categories[cat]+'<span>'+start+'–'+end+'</span>'+icon('down')+'</button>';
+    for(let z=start;z<=end;z++)layout+=cell(zEl(z),z-start+5,1);
+    layout+='</div>';
+  }
+  periodic.insertAdjacentHTML('beforeend',layout);
+  $$('.element').forEach(el=>byZ.set(+el.dataset.z,el));
+}
+function setSeries(cat,open){
+  if(open)expanded.add(cat);else expanded.delete(cat);
+  const row=$('#row-'+cat);
+  row.hidden=!open;
+  $$('[data-series="'+cat+'"]').forEach(b=>{
+    b.setAttribute('aria-expanded',open);
+    b.title=(open?'收起':'展开')+categories[cat];
+  });
+  periodic.style.setProperty('--rows',7+expanded.size);
+  periodic.classList.toggle('has-series',expanded.size>0);
+  if(!open && pinned.category===cat)selectCell(zEl(series[cat][0]-1));
+  showPreview(pinned);
+}
+// A is chosen for a *particular* nuclide. Never derive it by rounding e.mass.
+const chosen=new Map();
+const massNumber=e=>chosen.get(e.symbol)??NUCLIDES[e.symbol][0];
+// Only include examples used in school chemistry. A charge belongs to an ion,
+// and never appears on the neutral atom or on the molecular formula.
+const ions={
+  H:[1],Li:[1],O:[-2],F:[-1],Na:[1],Mg:[2],Al:[3],S:[-2],Cl:[-1],
+  K:[1],Ca:[2],Fe:[2,3],Cu:[2],Zn:[2],Br:[-1],Ag:[1],I:[-1],Ba:[2]
+};
+function particle(e,q=0){
+  const a=massNumber(e);
+  const charge=q?(Math.abs(q)===1?'':Math.abs(q))+(q>0?'+':'−'):'';
+  const label=e.name+'-'+a+'，质子数 '+e.z+(q?'，电荷 '+charge:'，中性原子');
+  // Use separate stacked prescripts so two- and three-digit numbers share
+  // the same right edge. Superscript charge has its own column.
+  return '<span class="notation" role="img" aria-label="'+label+'">'+
+    '<span class="pre-index"><sup>'+a+'</sup><sub>'+e.z+'</sub></span>'+
+    '<span class="nuclide-symbol">'+e.symbol+'</span>'+
+    (q?'<sup class="charge">'+charge+'</sup>':'')+'</span>';
+}
+function focusCard(e){
+  return '<span class="element-sample '+e.category+'"><span>'+e.z+'</span><strong>'+e.symbol+'</strong></span>';
+}
+function pair(e,full=false){
+  const charges=ions[e.symbol]||[];
+  const data=[0,...(full?charges:charges.slice(0,1))];
+  return '<span class="particles">'+data.map(q=>{
+    const caption=q?(full&&e.symbol==='Fe'?(q===2?'亚铁离子':'铁离子'):'离子示例'):'原子示例';
+    return '<span class="specimen">'+particle(e,q)+'<small>'+caption+'</small></span>';
+  }).join('')+'</span>';
+}
+function massText(e){
+  return '<span class="atomic-weight">'+massLabel(e)+' <b>'+e.mass+'</b></span>';
+}
+// Keep element abundance separate from properties of the pure substance.
+function quickFact(e){
+  const record=METAL_RECORDS[e.symbol],substance=SUBSTANCES[e.symbol];
+  if(!record&&!substance)return '';
+  const label=record?'金属之最':'单质 <b>'+substance.formula+'</b>';
+  const text=record||substance.fact;
+  const source=record?'必修二 第 3 页':substance.source;
+  return '<span class="substance-line"><strong>'+label+'</strong><span>'+text+'</span><small>'+source+'</small></span>';
+}
+function previewInfo(e){
+  const place=[periodName(e),groupName(e)];
+  if(e.group)place.push('<span class="place-category">'+categories[e.category]+'</span>');
+  const a=massNumber(e);
+  return '<span class="overview" id="preview-details"><span class="focus-body">'+focusCard(e)+
+    '<span class="preview-copy"><span class="preview-title"><strong>'+cn(e)+'</strong><span>'+e.en+'</span></span>'+
+    '<span class="place">'+place.join('<i></i>')+'</span>'+massText(e)+'</span>'+
+    '<span class="nuclide-peek">'+pair(e)+
+    '<span class="particle-stats"><span>质量数 <b>'+a+'</b></span><span>质子数 <b>'+e.z+'</b></span></span></span></span>'+
+    quickFact(e)+'<span class="more-indicator">'+icon('arrow')+'</span></span>';
+}
+function particleDetails(e){
+  const a=massNumber(e);
+  return pair(e,true)+'<div class="metrics"><div>质量数 A<b>'+a+'</b></div><div>质子数 Z<b>'+e.z+'</b></div><div>中子数 N<b>'+(a-e.z)+'</b></div></div>'+
+    '<p>左上角写质量数，左下角写质子数。'+(ions[e.symbol]?'离子右上角标出所带电荷。':'中子数等于质量数减去质子数。')+'</p>';
+}
+function nuclideCard(e){
+  const list=NUCLIDES[e.symbol];
+  const toggles=list.length>1?'<div class="isotopes" role="group" aria-label="选择示例核素">'+
+    list.map(a=>'<button data-isotope="'+a+'" aria-label="'+e.name+'-'+a+'" aria-pressed="'+(massNumber(e)===a)+'">'+e.symbol+'-'+a+'</button>').join('')+'</div>':'';
+  return '<section class="isotope-card"><div class="isotope-head"><h4>核素示例</h4>'+toggles+'</div><div class="nuclide-data" aria-live="polite">'+particleDetails(e)+'</div></section>';
+}
+
+function showPreview(e,force=false){
+  if(!e||(active===e&&!force))return;
+  byZ.get(active?.z)?.classList.remove('active');
+  active=e;
+  byZ.get(e.z)?.classList.add('active');
+  if (window.showTrend?.(e)) return;
+  preview.innerHTML=previewInfo(e);
+  preview.setAttribute('aria-label','查看'+e.name+'的知识卡');
+}
+function matches(e){
+  if(!filter)return true;
+  if(filter.key==='core')return e.z<=20;
+  if(filter.key==='group'&&oldGroups&&filter.value>=8&&filter.value<=10)return e.group>=8&&e.group<=10;
+  return e[filter.key]===filter.value;
+}
+function filterTable(key,value){
+  filter=key&&!(filter?.key===key&&filter.value===value)?{key,value}:null;
+  const selected=ELEMENTS.filter(matches);
+  for(const e of ELEMENTS)byZ.get(e.z).classList.toggle('muted',!matches(e));
+  $$('.series').forEach(b=>b.classList.toggle('muted',!matches(zEl(series[b.dataset.series][0]))));
+  $('#focus20').setAttribute('aria-pressed',filter?.key==='core');
+  $$('[data-category]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.category===filter?.value));
+  $$("[data-topic]").forEach(b=>b.classList.toggle("highlighted",filter?.key==="category"&&filter.value===b.dataset.topic));
+  $$('.axis').forEach(b=>{
+    const n=+(b.dataset.group||b.dataset.period);
+    const isCol='group'in b.dataset;
+    b.setAttribute('aria-pressed',filter?.key===(isCol?'group':'period')&&(filter.value===n||(isCol&&oldGroups&&legacy[filter.value]==='Ⅷ'&&legacy[n]==='Ⅷ')));
+  });
+  let label='';
+  if(filter){
+    label=({period:periodName(selected[0]),group:groupName(selected[0]),category:categories[value],core:'前 20 号'})[filter.key];
+  }
+  $('#guide-copy').textContent=filter?label+' · 共 '+selected.length+' 种元素':$('#guide-copy').dataset.tip || '点击元素查看知识卡';
+  $('.guide-extra').hidden=!!filter;
+  $('#clear-filter').hidden=!filter;
+  if(!matches(pinned))selectCell(selected[0]);
+  else showPreview(pinned);
+}
+function selectCell(e,scroll=false){
+  if(!matches(e))filterTable(null);
+  if(series[e.category]&&!expanded.has(e.category))setSeries(e.category,true);
+  byZ.get(pinned.z).tabIndex=-1;
+  pinned=e;
+  const btn=byZ.get(e.z);
+  btn.tabIndex=0;
+  showPreview(e);
+  if(scroll)btn.scrollIntoView({block:'nearest',inline:'center'});
+}
+
+function linkedElements(e){
+  if(LESSONS[e.symbol])return LESSONS[e.symbol].related.map(s=>elBySymbol[s]);
+  return ELEMENTS.filter(a=>a.z!==e.z&&(e.group?a.group===e.group:e.category===a.category)).sort((a,b)=>Math.abs(a.z-e.z)-Math.abs(b.z-e.z)).slice(0,3);
+}
+function recordNote(e){
+  const record=METAL_RECORDS[e.symbol];
+  if(!record)return '';
+  const siblings=Object.keys(METAL_RECORDS).map(symbol=>{
+    const s=elBySymbol[symbol];
+    return '<button class="chip" data-related="'+s.z+'" '+(e===s?'aria-current="true" disabled':'')+'>'+cn(s)+'</button>';
+  }).join('');
+  return '<section class="card-lesson record-note"><h4>金属之最<span>必修二 第 3 页 · 资料库</span></h4><p>'+record+'</p>'+
+    '<div class="records" role="group" aria-label="同页金属之最">'+siblings+'</div></section>';
+}
+function showCard(e,scroll=false){
+  if(!e)return;
+  closeSearch();
+  selectCell(e,scroll);
+  const lesson=LESSONS[e.symbol];
+  const relatives=linkedElements(e);
+  const identity='<div class="card-top">'+focusCard(e)+'<div><h3>'+cn(e)+' <span>'+e.en+'</span></h3><p>'+periodName(e)+'　'+groupName(e)+(e.group?'　'+categories[e.category]:'')+'</p>'+massText(e)+'</div></div>';
+  const particles=nuclideCard(e);
+  const drawing=e.z<=20?'<details class="mini-drawing"><summary>原子结构示意图 '+icon('down')+'</summary>'+atomSVG(e.z,e.shells)+'</details>':'';
+  const substance=SUBSTANCES[e.symbol];
+  const note=(title,fact,source)=>'<section class="card-lesson"><h4>'+title+'<span>'+source+'</span></h4><p>'+fact+'</p></section>';
+  const learn=recordNote(e)+(substance?note('单质　'+substance.formula,substance.fact,substance.source):'')+
+    (lesson?.fact?note('教材知识',lesson.fact,lesson.source):'');
+
+  const related='<section class="related"><h4>'+(lesson?'关联元素':e.group?'同族元素':'同系列元素')+'</h4><div>'+relatives.map(r=>'<button class="chip" data-related="'+r.z+'">'+r.symbol+' '+cn(r)+'</button>').join('')+'</div></section>';
+  $('.sheet-content').innerHTML=identity+particles+learn+drawing+related;
+  $('.sheet-footer').innerHTML='<button data-relative="-1" '+(e.z===1?'disabled':'')+'>'+icon('left')+' '+(e.z===1?'上一元素':zEl(e.z-1).symbol+' '+cn(zEl(e.z-1)))+'</button><small>'+e.z+' / 118</small><button data-relative="1" '+(e.z===118?'disabled':'')+'>'+(e.z===118?'下一元素':zEl(e.z+1).symbol+' '+cn(zEl(e.z+1)))+' '+icon('right')+'</button>';
+  if(!sheet.open)sheet.showModal();
+  $('.sheet-content').scrollTop=0;
+}
+const topicDialog=$('#topic');
+function openTopic(key){
+  const topic=TOPICS[key];
+  topicDialog.className=key;
+  topicDialog.dataset.key=key;
+  $('#topic-title').textContent=categories[key]+' · '+topic.label;
+  $('#topic-source').textContent=topic.source;
+  const highlighted=filter?.key==='category'&&filter.value===key;
+  $('#topic-filter').innerHTML=(highlighted?'清除高亮':'高亮'+categories[key])+icon('arrow');
+  $('.topic-content').innerHTML=topic.content;
+  if(topic.examples)selectExample(topic.initial);
+  topicDialog.showModal();
+  $('.topic-content').scrollTop=0;
+}
+function selectExample(id){
+  const topic=TOPICS[topicDialog.dataset.key];
+  $$('#topic [data-example]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.example===id));
+  $('#example-result').innerHTML=topic.examples[id];
+}
+topicDialog.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  if(button.dataset.example)selectExample(button.dataset.example);
+  if(button.id==='topic-filter'){
+    topicDialog.close();
+    filterTable('category',topicDialog.dataset.key);
+    byZ.get(pinned.z).scrollIntoView({block:'nearest',inline:'center'});
+  }
+});
+
+function setDisplay(open){
+  $('#settings').hidden=!open;
+  $('#display').setAttribute('aria-expanded',open);
+}
+function updatePrefs(){
+  periodic.classList.toggle('no-name',!$('#show-name').checked);
+  periodic.classList.toggle('with-mass',$('#show-mass').checked);
+  oldGroups=$('input[name=group]:checked').value==='legacy';
+  $$('.col-label').forEach(b=>{
+    const n=+b.dataset.group;
+    const label=oldGroups?legacy[n]:n;
+    b.textContent=label;
+    b.title=oldGroups?label+' 族':'第 '+n+' 族';
+    b.setAttribute('aria-label',b.title);
+  });
+  persist('display',{name:$('#show-name').checked,mass:$('#show-mass').checked,legacy:oldGroups});
+  showPreview(active,true);
+  if(filter?.key==='group')filterTable(null);
+}
+let hits=[],cursor=-1;
+const results=$('#results');
+function closeSearch(){
+  results.hidden=true;
+  cursor=-1;
+  query.setAttribute('aria-expanded','false');query.removeAttribute('aria-activedescendant');
+}
+function chooseHit(n){
+  const e=hits[n];
+  if(!e)return;
+  query.value='';query.blur();
+  setDisplay(false);showCard(e,true);
+}
+function findMatches(){
+  const q=query.value.trim().toLowerCase();
+  if(!q){closeSearch();return}
+  const rank=e=>[e.name,e.symbol.toLowerCase(),String(e.z),e.en.toLowerCase()].includes(q)?0: e.symbol.toLowerCase().startsWith(q)?1: e.en.toLowerCase().startsWith(q)?2:String(e.z).startsWith(q)?3:99;
+  hits=ELEMENTS.filter(e=>rank(e)<99).sort((a,b)=>rank(a)-rank(b)).slice(0,6);
+  cursor=hits.length?0:-1;
+  results.innerHTML=hits.length?hits.map((e,n)=>'<button role="option" id="hit-'+n+'" aria-selected="'+(n===0)+'" class="hit '+e.category+'" data-hit="'+n+'"><b>'+e.symbol+'</b>'+cn(e)+'<span>'+e.en+'</span><small>'+e.z+'</small></button>').join(''):'<p>没有找到该元素</p>';
+  results.hidden=false;query.setAttribute('aria-expanded','true');
+  if(hits.length)query.setAttribute('aria-activedescendant','hit-0');
+}
+query.addEventListener('input',e=>{if(!e.isComposing)findMatches()});
+query.addEventListener('compositionend',findMatches);
+query.addEventListener('focus',findMatches);
+query.addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Escape'){query.blur();closeSearch();return}
+  if(results.hidden||!hits.length)return;
+  if(e.key==='Enter'){e.preventDefault();chooseHit(cursor);return}
+  if(['ArrowDown','ArrowUp'].includes(e.key)){
+    e.preventDefault();
+    cursor=(cursor+(e.key==='ArrowDown'?1:hits.length-1))%hits.length;
+    $$('.hit').forEach((b,i)=>b.setAttribute('aria-selected',i===cursor));
+    query.setAttribute('aria-activedescendant','hit-'+cursor);
+  }
+});
+results.addEventListener('click',e=>{const b=e.target.closest('[data-hit]');if(b)chooseHit(+b.dataset.hit)});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.search-box'))closeSearch();
+  if(!e.target.closest('.display-box'))setDisplay(false);
+});
+document.addEventListener('focusin',e=>{
+  if(!e.target.closest('.search-box'))closeSearch();
+  if(!e.target.closest('.display-box'))setDisplay(false);
+});
+document.addEventListener('keydown',e=>{
+  if(!$('#intro').hidden||e.isComposing||e.defaultPrevented)return;
+  if(sheet.open){
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft')showCard(zEl(pinned.z+(e.key==='ArrowLeft'?-1:1)));
+    return;
+  }
+  if($('#source-dialog').open||topicDialog.open)return;
+  if(e.key==='Escape'){
+    if(!$('#settings').hidden){setDisplay(false);$('#display').focus()}
+    else if(e.target!==query)filterTable(null);
+  }
+  if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.target.matches('input,textarea')){
+    e.preventDefault();query.focus();query.select();
+  }
+});
+function bindTable(){
+  const compact=matchMedia('(max-width: 800px)');
+  const attach=()=>{
+    query.placeholder=compact.matches?'名称、符号或序号':'搜索名称、符号或序号';
+    if(compact.matches)$('#small-preview').append(preview);
+    else periodic.prepend(preview);
+  };
+  compact.addEventListener('change',attach);attach();
+  function zoom(on){
+    periodic.classList.toggle('zoomed',on);
+    $('#zoom').setAttribute('aria-pressed',on);
+    $('#zoom').innerHTML=icon(on?'collapse':'expand')+'<span>'+(on?'查看全表':'放大查看')+'</span>';
+    const area=$('#period-scroll');
+    const cell=byZ.get(pinned.z);
+    area.scrollLeft=on?cell.offsetLeft-(area.clientWidth-cell.offsetWidth)/2:0;
+  }
+  $('#table-view').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const d=b.dataset;
+    if(d.z){
+      if(e.pointerType==='touch'&&pinned.z!==+d.z)selectCell(zEl(+d.z));
+      else showCard(zEl(+d.z));
+    }
+    else if(d.period)filterTable('period',+d.period);
+    else if(d.group)filterTable('group',+d.group);
+    else if(d.series){
+      const opening=!expanded.has(d.series);
+      if(opening&&!matches(zEl(series[d.series][0])))filterTable(null);
+      if(!opening&&b.classList.contains('series-title'))$('.series.'+d.series).focus({preventScroll:true});
+      setSeries(d.series,opening);
+    }
+    else if(d.topic)openTopic(d.topic);
+    else if(d.category)filterTable('category',d.category);
+    else if(b.id==='zoom')zoom(!periodic.classList.contains('zoomed'));
+    else if(b.id==='focus20')filterTable('core',20);
+    else if(b.id==='clear-filter')filterTable(null);
+    else if(b.id==='preview')showCard(active);
+    else if(b.id==='display')setDisplay($('#settings').hidden);
+    else if(b.id==='notes')$('#source-dialog').showModal();
+  });
+  periodic.addEventListener('pointermove',ev=>{
+    const b=ev.target.closest('.element');if(!b||ev.pointerType==='touch'||sheet.open||!$('#intro').hidden)return;
+    const e=zEl(+b.dataset.z);
+    if(matches(e))showPreview(e);
+  });
+  periodic.addEventListener('pointerleave',()=>{if(!sheet.open)showPreview(pinned)});
+  periodic.addEventListener('focusin',ev=>{
+    const b=ev.target.closest('.element');
+    if(b&&!sheet.open)showPreview(zEl(+b.dataset.z));
+  });
+  periodic.addEventListener('keydown',ev=>{
+    const b=ev.target.closest('.element');
+    if(!b||!['ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(ev.key))return;
+    ev.preventDefault();
+    const pos=(btn)=>[parseInt(btn.style.gridColumnStart),btn.parentNode===periodic?parseInt(btn.style.gridRowStart):zEl(+btn.dataset.z).period+4];
+    const [x,y]=pos(b),v=ev.key==='ArrowDown'||ev.key==='ArrowUp',dir=['ArrowRight','ArrowDown'].includes(ev.key)?1:-1;
+    const valid=Array.from(byZ.values()).filter(t=>{
+      if(t.parentNode.hidden)return false;
+      const [xx,yy]=pos(t);return v?(x===xx&&(yy-y)*dir>0):(y===yy&&(xx-x)*dir>0)
+    }).sort((a,b)=>dir*(pos(a)[v?1:0]-pos(b)[v?1:0]));
+    if(valid.length){selectCell(zEl(+valid[0].dataset.z));valid[0].focus()}
+  });
+  $('#settings').addEventListener('change',ev=>{
+    updatePrefs();
+    if(compact.matches&&ev.target.id==='show-mass'&&ev.target.checked)zoom(true);
+  });
+  $('#close-sheet').onclick=()=>sheet.close();
+  sheet.addEventListener('close',()=>{
+    // A dialog restores focus to its opener, even if we moved to another
+    // element via related links. Keep the last element visible on return.
+    if(sheet.open)return;
+    if(document.activeElement?.matches('.element'))byZ.get(pinned.z).focus({preventScroll:true});
+    showPreview(pinned);
+  });
+  sheet.addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.isotope){
+      chosen.set(pinned.symbol,+b.dataset.isotope);
+      sheet.querySelectorAll('[data-isotope]').forEach(t=>t.setAttribute('aria-pressed',t===b));
+      sheet.querySelector('.nuclide-data').innerHTML=particleDetails(pinned);
+      showPreview(pinned,true);
+    }
+    if(b.dataset.related)showCard(zEl(+b.dataset.related),true);
+    if(b.dataset.relative)showCard(zEl(pinned.z+(+b.dataset.relative)),true);
+  });
+  for(const d of $$('dialog'))d.addEventListener('click',e=>{
+    if(e.target!==d)return;
+    const r=d.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
+  });
+  const expand=$('#expand');
+  function fitIcon(){
+    const wide=!!document.fullscreenElement||document.body.classList.contains('reading');
+    expand.innerHTML=icon(wide?'collapse':'expand');
+    expand.title=wide?'退出全屏':'全屏显示';
+    expand.setAttribute('aria-label',expand.title);
+  }
+  expand.onclick=async()=>{
+    if(document.fullscreenElement){await document.exitFullscreen();return}
+    if(document.body.classList.contains('reading')){document.body.classList.remove('reading');fitIcon();return}
+    try{await document.documentElement.requestFullscreen()}catch{document.body.classList.add('reading');fitIcon()}
+  };
+  document.addEventListener('fullscreenchange',fitIcon);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.classList.remove('reading');fitIcon()}});
+}
+buildTable();
+bindTable();
+const prefs=readStorage('display',{});
+$('#show-name').checked=prefs.name!==false;
+$('#show-mass').checked=!!prefs.mass;
+if(prefs.legacy)$('[value=legacy]').checked=true;
+updatePrefs();
+
+</script>
+<script>
+// Interactive teaching overlay for the standalone preview only.
+(() => {
+  'use strict';
+  // 沪科技版必修一，印刷第 110 页表 4.1。按图 4.5 的范围分两段，稀有气体不参与。
+  const radii={Li:152,Be:89,B:82,C:77,N:75,O:74,F:71,
+               Na:186,Mg:160,Al:143,Si:117,P:110,S:102,Cl:99};
+  // 必修二第 3 页资料库。简写只用于图例，详情沿用 METAL_RECORDS。
+  const records={Li:'密度最小',Al:'地壳中含量最高的金属元素',Ca:'人体中含量最多的金属元素',Cr:'硬度最大',W:'熔点最高',Hg:'熔点最低'};
+  const views={normal:'元素分类',radius:'原子半径',outer:'最外层电子数',records:'金属之最'};
+  const data={
+    radius:{
+      value:e=>radii[e.symbol], min:71, max:186, unit:'pm', ticks:[50,100,150,200],
+      source:'必修一 第 110–111 页 · 表 4.1、图 4.5',
+      rule:'第 2、3 周期的主族元素，从左到右原子半径依次减小。',
+      note:'氖和氩的原子半径测定依据不同，不参与比较。'
+    },
+    outer:{
+      value:e=>e.z<=20?e.shells.at(-1):undefined, min:1,max:8,unit:'个',ticks:[0,2,4,6,8],
+      source:'必修一 第 127 页 · 表 4.6',
+      rule:'第 2、3 周期从左到右，原子的最外层电子数从 1 依次增至 8。',
+      note:'横轴为原子序数（1～20）。氦原子只有一个电子层，排满时有 2 个电子。'
+    }
+  };
+  const table=$('#table-view');
+  const modeBar=document.createElement('div');
+  modeBar.className='view-modes';
+  modeBar.setAttribute('role','group');
+  modeBar.setAttribute('aria-label','选择元素格内容');
+  modeBar.innerHTML=Object.entries(views).map(([key,name])=>
+    `<button type="button" data-view="${key}" aria-pressed="false">${name}</button>`).join('');
+  $('.tools').prepend(modeBar);
+  const legend=document.createElement('footer');
+  legend.id='trend-key';
+  table.append(legend);
+  const panel=document.createElement('div');
+  panel.className='preview trend-panel';
+  panel.hidden=true;
+  const place=()=>preview.after(panel);
+  place();
+  matchMedia('(max-width: 800px)').addEventListener('change',place);
+  let mode,measured,partner,points;
+  const cellNames=new Map(ELEMENTS.map(e=>[e,byZ.get(e.z).getAttribute('aria-label')]));
+  const isMeasured=e=>measured?.value(e)!=null;
+  const peer=e=>e.period===2?zEl(e.z+8):e.period===3?zEl(e.z-8):null;
+  const keyButton=(e,content)=>`<button type="button" data-pick="${e.z}">${content}</button>`;
+
+  function fillTable(){
+    for(const e of ELEMENTS){
+      const cell=byZ.get(e.z);
+      const value=measured?.value(e);
+      const record=mode==='records' && records[e.symbol];
+      cell.classList.toggle('measured',value!=null);
+      cell.classList.toggle('recorded',!!record);
+      cell.classList.remove('peer');
+      cell.classList.toggle('deep',value!=null && (value-measured.min)/(measured.max-measured.min)>.58);
+      cell.querySelector('.reading-value')?.remove();
+      cell.style.removeProperty('--level');
+      let label=cellNames.get(e);
+      if(value!=null){
+        const level=(value-measured.min)/(measured.max-measured.min);
+        cell.style.setProperty('--level',level);
+        cell.insertAdjacentHTML('beforeend',`<span class="reading-value">${value}</span>`);
+        label+=`，${views[mode]} ${value} ${measured.unit}`;
+      } else if(record)label+='，'+METAL_RECORDS[e.symbol];
+      cell.setAttribute('aria-label',label);
+    }
+  }
+
+  function makeChart(){
+    const items=ELEMENTS.filter(isMeasured);
+    const {ticks,unit,value}=measured;
+    const low=ticks[0], high=ticks.at(-1);
+    const x=e=>35+344*(e.z-items[0].z)/(items.at(-1).z-items[0].z);
+    const y=n=>107-91*(n-low)/(high-low);
+    const line=group=>group.map(e=>x(e)+','+y(value(e))).join(' ');
+    const periods=[...new Set(items.map(e=>e.period))];
+    const paths=periods.map(p=>{
+      const group=items.filter(e=>e.period===p);
+      return `<polygon fill="url(#area)" points="${x(group[0])},107 ${line(group)} ${x(group.at(-1))},107"/>
+        <polyline points="${line(group)}" stroke="#216ce1" stroke-width="2.4" stroke-linejoin="round" fill="none"/>`;
+    }).join('');
+    const guides=ticks.map(n=>`<path d="M28 ${y(n)}H389" stroke="#dae4f3" stroke-dasharray="3 3"/>
+      <text x="20" y="${y(n)+4}" text-anchor="end">${n}</text>`).join('');
+    const marks=items.map(e=>`<g data-mark="${e.z}">
+      <line x1="${x(e)}" x2="${x(e)}" y1="${y(value(e))}" y2="108" stroke-dasharray="2 3"/>
+      <circle cx="${x(e)}" cy="${y(value(e))}" r="3.6"/>
+      <text x="${x(e)}" y="124" text-anchor="middle">${mode==='outer'?e.z:e.symbol}</text></g>`).join('');
+    const targets=items.map(e=>`<button type="button" class="target" data-pick="${e.z}"
+      style="left:${x(e)/4}%;width:${86/(items.at(-1).z-items[0].z)}%"
+      aria-label="${e.name} ${e.symbol}，${views[mode]} ${value(e)} ${unit}"></button>`).join('');
+    panel.innerHTML=`<div class="trend-box">
+        <button type="button" class="stat"></button>
+        <div class="plot" role="group" aria-label="${views[mode]}随原子序数的变化，按周期分段">
+          <svg viewBox="0 0 400 132" aria-hidden="true">
+            <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+              <stop stop-color="#468cff" stop-opacity=".26"/><stop offset="1" stop-color="#468cff" stop-opacity=".03"/>
+            </linearGradient></defs>
+            ${guides}${paths}${marks}
+          </svg>${targets}
+        </div>
+      </div>`;
+    points=$$('[data-mark]');
+    $('.stat').onclick=()=>showCard(active);
+  }
+
+  function updateChart(e){
+    const {unit,value}=measured;
+    const other=isMeasured(e)?peer(e):null;
+    partner?.classList.remove('peer');
+    partner=other&&byZ.get(other.z);
+    partner?.classList.add('peer');
+    for(const mark of points){
+      mark.classList.toggle('current',+mark.dataset.mark===e.z);
+      mark.classList.toggle('counterpart',+mark.dataset.mark===other?.z);
+    }
+    let caption;
+    if(other){
+      caption=`同族的${other.name}为 ${value(other)} ${unit}`;
+    }else if(mode==='radius'){
+      caption=e.category==='noble'?'稀有气体不参与比较':'仅比较第 2、3 周期主族元素';
+    }else if(!isMeasured(e))caption='仅展示前 20 号元素';
+    else if(e.z===2)caption='第一层已排满';
+    else caption=`${periodName(e)} · ${groupName(e)}`;
+    const stat=$('.stat');
+    stat.innerHTML=`<span class="stat-name">${cn(e)} ${e.symbol} <i></i> ${views[mode]}</span>
+      <span class="stat-value">${isMeasured(e)?value(e)+' <small>'+unit+'</small>':'<small>未列入本图</small>'}</span>
+      <span class="stat-peer">${caption}</span>`;
+    stat.setAttribute('aria-label',stat.textContent.trim()+'，查看知识卡');
+  }
+
+  function fillLegend(){
+    $('#legend').hidden=mode!=='normal';
+    legend.hidden=mode==='normal';
+    if(mode==='normal'){legend.replaceChildren();return}
+    if(mode==='records'){
+      legend.innerHTML=`<div class="record-choices">${Object.entries(records).map(([symbol,text])=>
+        keyButton(elBySymbol[symbol],`<b>${symbol}</b><span>${text.replace('最','<wbr>最')}</span>`)).join('')}</div>
+        <div class="record-source">沪科技版 · 必修二 第 3 页 · 资料库「金属之最」<span>汞在常温常压下的物态为补充常识</span></div>`;
+      return;
+    }
+    const {min,max,unit,source,rule,note}=measured;
+    legend.innerHTML=`<div class="legend-info">
+      <div class="scale"><b>${views[mode]} / ${unit}</b><span>${min}</span><i></i><span>${max}</span>
+        <span class="gray-key">本次不比较</span></div>
+      <span class="key-source">${icon('book')} ${source}</span>
+      </div>
+      <div class="takeaway"><strong>${rule}</strong><span>${note}</span></div>`;
+  }
+
+  window.showTrend=e=>{
+    if(measured){updateChart(e);return true}
+    if(mode==='records'){
+      for(const b of legend.querySelectorAll('[data-pick]'))b.setAttribute('aria-pressed',+b.dataset.pick===e.z);
+    }
+    return false;
+  };
+  function switchView(key){
+    if(key===mode)return;
+    if(filter)filterTable(null);
+    mode=key;
+    measured=data[mode];
+    table.dataset.mode=mode;
+    modeBar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===key));
+    $('#guide-copy').textContent=$('#guide-copy').dataset.tip=measured?'点击折线图可定位元素':'点击元素查看知识卡';
+    $('.guide-extra').textContent=measured?'点击元素查看知识卡':'点击周期或族可高亮整行、整列';
+    $('#show-mass').closest('label').hidden=!!measured;
+    periodic.classList.toggle('with-mass',!measured && $('#show-mass').checked);
+    panel.hidden=!measured;
+    preview.hidden=!!measured;
+    if(measured)makeChart();
+    else panel.replaceChildren();
+    fillTable();
+    fillLegend();
+    if(measured&&!isMeasured(pinned))selectCell(elBySymbol.Cl);
+    if(mode==='records'&&!records[pinned.symbol])selectCell(elBySymbol.Li);
+    showPreview(pinned,true);
+  }
+  modeBar.addEventListener('click',ev=>{
+    const button=ev.target.closest('[data-view]');
+    if(button)switchView(button.dataset.view);
+  });
+  $('#settings').addEventListener('change',()=>{
+    if(measured)periodic.classList.remove('with-mass');
+  });
+  for(const region of [panel,legend]){
+    region.addEventListener('pointermove',ev=>{
+      const b=ev.target.closest('[data-pick]');
+      if(b&&ev.pointerType!=='touch')showPreview(zEl(+b.dataset.pick));
+    });
+    region.addEventListener('focusin',ev=>{
+      const b=ev.target.closest('[data-pick]');
+      if(b)showPreview(zEl(+b.dataset.pick));
+    });
+    region.addEventListener('click',ev=>{
+      const b=ev.target.closest('[data-pick]');
+      if(b)selectCell(zEl(+b.dataset.pick),periodic.classList.contains('zoomed'));
+    });
+  }
+  legend.addEventListener('pointerleave',()=>showPreview(pinned));
+  switchView('radius');
+})();
+
+</script>
+</body>
+</html>

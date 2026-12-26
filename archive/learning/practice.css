@@ -1,0 +1,152 @@
+#practice-view {
+  --pr-text: #142e55;
+  --pr-blue: #2564df;
+  --pr-line: #dae5f3;
+  --pr-sub: #526a89;
+  --pr-space: clamp(18px, 3vh, 30px);
+  width: 100%;
+  max-width: 1060px;
+  margin: clamp(24px, 5vh, 50px) auto;
+  font-size: 15px;
+  color: var(--pr-text);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+#practice-view [hidden] { display: none !important; }
+#practice-view :is(button,select,input) { font: inherit; color: inherit; }
+#practice-view :is(button,select):enabled { cursor: pointer; }
+#practice-view :is(button,select,input):focus-visible { outline: 3px solid #83aeff; outline-offset: 2px; }
+#practice-view :is(.pr-top,.pr-controls,.pr-meter,.pr-switch,.pr-form,.pr-complete,.pr-complete strong,.pr-options,.pr-switch button,#pr-reset) {
+  display: flex; align-items: center; gap: 12px;
+}
+#practice-view .pr-top { justify-content: space-between; flex-wrap: wrap; margin: 0 0 18px; }
+#practice-view h1 { margin: 0; font-size: clamp(23px, 2.1vw, 30px); letter-spacing: -.02em; font-weight: 650; }
+#practice-view .pr-switch { gap: 3px; background: #e9f0fa; padding: 4px; border-radius: 12px; }
+#practice-view .pr-switch button {
+  gap: 7px; justify-content: center; border: 0; background: transparent;
+  padding: 8px 17px; color: var(--pr-sub); border-radius: 9px; font-size: 15px;
+}
+#practice-view .pr-switch button[aria-pressed="true"] {
+  background: #fff; color: var(--pr-blue); box-shadow: 0 1px 5px #143e7917; font-weight: 600;
+}
+#practice-view .pr-panel {
+  padding: var(--pr-space) clamp(18px, 4vw, 42px) 12px;
+  background: #fff; border: 1px solid var(--pr-line); border-radius: 16px; box-shadow: 0 8px 30px #1e528107;
+}
+#practice-view #pr-scope {
+  height: 40px; padding: 0 30px 0 12px; border: 1px solid var(--pr-line);
+  border-radius: 9px; background: #fff; font-weight: 500;
+}
+#practice-view .pr-meter { margin-left: auto; gap: 10px; }
+#practice-view #pr-count { color: var(--pr-blue); font-weight: 600; min-width: 52px; white-space: nowrap; }
+#practice-view progress {
+  appearance: none; border: 0; width: clamp(60px, 14vw, 170px); height: 6px;
+  border-radius: 6px; overflow: hidden; background: #e9effa; color: var(--pr-blue);
+}
+#practice-view progress::-webkit-progress-bar { background: #e9effa; }
+#practice-view progress::-webkit-progress-value { background: var(--pr-blue); border-radius: 6px; }
+#practice-view progress::-moz-progress-bar { background: var(--pr-blue); border-radius: 6px; }
+#practice-view #pr-reset {
+  padding: 0 0 0 15px; gap: 6px; border: 0; border-left: 1px solid var(--pr-line);
+  color: var(--pr-sub); background: none; font-size: 14px;
+}
+#practice-view #pr-reset:hover { color: var(--pr-blue); }
+#practice-view .pr-guide { color: var(--pr-sub); margin: 14px 0 10px; font-size: 14px; }
+#practice-view .pr-grid {
+  display: grid; width: 100%; max-width: 870px; margin: 0 auto;
+  grid-template-columns: 34px repeat(2,minmax(0,1fr)) minmax(20px,1.3fr) repeat(6,minmax(0,1fr));
+  grid-template-rows: 24px repeat(4, clamp(54px, 7.8vh, 76px));
+  gap: clamp(5px, .7vw, 10px);
+}
+#practice-view .pr-grid > span {
+  display: grid; place-items: center; color: var(--pr-sub); font-size: 14px; font-weight: 500;
+}
+#practice-view .pr-cells { display: contents; }
+#practice-view :is(.pr-slot,.pr-piece) {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; line-height: 1.22; padding: 0; border-radius: 9px;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+#practice-view .pr-slot {
+  color: #526f98; font-size: 16px; border: 1px dashed #adc3df; background: #f7faff;
+}
+#practice-view .pr-slot:disabled { opacity: 1; cursor: default; }
+#practice-view .pr-slot.pr-off { color: #8597af; background: #f4f7fb; border: 1px solid #edf1f8; }
+#practice-view .pr-slot.pr-filled { color: #184b9a; background: #e6f1ff; border: 1px solid #bad7ff; }
+#practice-view :is(.pr-slot,.pr-piece) b { font: 600 23px/1.15 Arial,sans-serif; }
+#practice-view :is(.pr-slot,.pr-piece) span { font-size: 14px; margin-top: 2px; }
+#practice-view .pr-slot:is(.pr-current,.pr-over) {
+  color: var(--pr-blue); background: #eaf3ff; border: 2px solid var(--pr-blue);
+}
+#practice-view .pr-slot.pr-miss { color: #b13931; background: #fff1ef; border: 1px solid #d77971; }
+#practice-view .pr-entry { margin-top: var(--pr-space); border-top: 1px solid var(--pr-line); padding-top: var(--pr-space); }
+#practice-view .pr-options { justify-content: center; gap: clamp(6px, 1vw, 12px); }
+#practice-view .pr-piece {
+  flex: 0 1 78px; min-height: clamp(60px, 8vh, 76px); color: var(--pr-text); background: white;
+  box-shadow: 0 2px 4px #2349780c, 0 2px 0 #d6e4f5; border: 1px solid #cadcf1;
+  touch-action: none; -webkit-touch-callout: none;
+}
+#practice-view button.pr-piece:enabled { cursor: grab; }
+#practice-view .pr-piece[aria-pressed="true"] {
+  border: 1px solid #1e59c4; background: var(--pr-blue); color: #fff; box-shadow: 0 2px 0 #1e59c4;
+}
+#practice-view .pr-piece.pr-moving { opacity: .32; cursor: grabbing; }
+#practice-view .pr-ghost {
+  position: fixed; top: 0; left: 0; width: 66px; min-height: 62px; border: 1px solid var(--pr-blue);
+  background: var(--pr-blue); color: #fff; z-index: 100; box-shadow: 0 8px 24px #1851a64f; pointer-events: none;
+}
+#practice-view .pr-feedback { min-height: 21px; text-align: center; font-size: 14px; margin-top: 9px; color: var(--pr-sub); }
+#practice-view .pr-feedback[data-state="ok"], #practice-view .pr-complete strong { color: #08745b; }
+#practice-view .pr-feedback[data-state="miss"] { color: #b13931; }
+#practice-view .pr-form { max-width: 680px; margin: 0 auto; }
+#practice-view #pr-target { color: var(--pr-sub); white-space: nowrap; font-size: 14px; }
+#practice-view #pr-input {
+  flex: 1; min-width: 0; height: 46px; border: 1px solid #c4d5ec;
+  border-radius: 9px; background: #fff; padding: 0 14px; font-size: 17px;
+}
+#practice-view #pr-input::placeholder { color: #6d7f99; font-size: 15px; }
+#practice-view .pr-primary {
+  background: var(--pr-blue); color: #fff; padding: 0 21px; height: 46px;
+  border: 0; border-radius: 9px; font-weight: 550; white-space: nowrap;
+}
+#practice-view .pr-complete { flex-wrap: wrap; justify-content: center; gap: 10px; }
+#practice-view .pr-complete strong { gap: 5px; font-weight: 600; }
+#practice-view .pr-complete:not([hidden]) + .pr-feedback { min-height: 0; }
+@media (hover:hover) {
+  #practice-view .pr-primary:hover { background: #184fc6; }
+  #practice-view :is(.pr-slot:enabled:not(.pr-miss),.pr-piece[aria-pressed="false"]):hover {
+    border: 1px solid var(--pr-blue); color: var(--pr-blue); background: #edf5ff;
+  }
+}
+@media (max-width: 680px) {
+  #practice-view { --pr-space: 16px; margin: 20px auto; }
+  #practice-view .pr-panel { padding: 14px 12px 9px; }
+  #practice-view .pr-switch button { padding: 8px 12px; font-size: 14px; }
+  #practice-view .pr-top { gap: 10px; margin-bottom: 14px; }
+  #practice-view .pr-grid {
+    grid-template-columns: 18px repeat(2,minmax(0,1fr)) 10px repeat(6,minmax(0,1fr));
+    grid-template-rows: 22px repeat(4,52px); gap: 4px;
+  }
+  #practice-view .pr-slot { border-radius: 6px; }
+  #practice-view :is(.pr-slot,.pr-piece) b { font-size: 18px; }
+  #practice-view .pr-controls, #practice-view .pr-meter, #practice-view .pr-form { gap: 7px; }
+  #practice-view #pr-reset { padding-left: 8px; gap: 4px; }
+  #practice-view #pr-scope { padding: 0 6px; font-size: 14px; }
+  #practice-view #pr-input { padding: 0 9px; }
+  #practice-view .pr-primary { padding: 0 12px; }
+}
+@media (max-width: 450px) {
+  #practice-view .pr-switch { width: 100%; }
+  #practice-view .pr-switch button { flex: 1; }
+  #practice-view .pr-controls progress { display: none; }
+  #practice-view .pr-form { flex-wrap: wrap; }
+  #practice-view #pr-target { width: 100%; }
+  #practice-view .pr-options { gap: 4px; }
+  #practice-view .pr-piece { border-radius: 7px; min-height: 54px; }
+  #practice-view .pr-grid {
+    grid-template-columns: 16px repeat(2,minmax(0,1fr)) 6px repeat(6,minmax(0,1fr));
+    gap: 4px 2px;
+  }
+  #practice-view .pr-slot b { font-size: 16px; }
+  #practice-view .pr-ghost { width: 50px; }
+}

@@ -1,0 +1,13 @@
+# 本地教材、检索数据和内部工作笔记
+/教材库/
+/AGENTS.md
+/立项草案.md
+/教材与素材清单.md
+
+# 本机环境
+.DS_Store
+.env
+.env.*
+node_modules/
+__pycache__/
+*.log
